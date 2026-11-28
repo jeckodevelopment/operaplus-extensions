@@ -7,6 +7,7 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Document\FeedDocument;
 use Joomla\CMS\Event\Model\AfterSaveEvent;
+use Joomla\CMS\Event\Model\BeforeSaveEvent;
 use Joomla\CMS\Language\Text;
 use Joomla\CMS\Log\Log;
 use Joomla\Registry\Registry;
@@ -20,7 +21,20 @@ final class EditorialFeedPlugin extends CMSPlugin implements SubscriberInterface
 {
     public static function getSubscribedEvents(): array
     {
-        return ['onAfterDispatch' => 'cleanFeed', 'onExtensionAfterSave' => 'configureBoxes'];
+        return ['onAfterDispatch' => 'cleanFeed', 'onExtensionBeforeSave' => 'authorizeConfiguration', 'onExtensionAfterSave' => 'configureBoxes'];
+    }
+
+    public function authorizeConfiguration(BeforeSaveEvent $event): void
+    {
+        $app = $this->getApplication();
+        $item = $event->getItem();
+        if ($app->isClient('administrator') && $event->getContext() === 'com_plugins.plugin'
+            && ($item->type ?? '') === 'plugin' && ($item->folder ?? '') === 'system'
+            && ($item->element ?? '') === 'operaplus_editorialfeed'
+            && !$app->getIdentity()->authorise('core.admin')) {
+            $app->getLanguage()->load('plg_system_operaplus_editorialfeed', JPATH_ADMINISTRATOR);
+            throw new \RuntimeException(Text::_('PLG_SYSTEM_OPEDITORIALFEED_SETUP_DENIED'));
+        }
     }
 
     public function configureBoxes(AfterSaveEvent $event): void
