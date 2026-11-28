@@ -21,7 +21,16 @@ for i in {1..30}; do
   if curl -fsS http://127.0.0.1:8080/administrator/index.php >/dev/null; then break; fi
   sleep 1
 done
+# Existing native category becomes the Magazine root in this disposable fixture.
+db() { mysql --protocol=TCP -h 127.0.0.1 -u joomla_test -N -B joomla_test -e "$1"; }
+export CI_MAGAZINE_CATEGORY="$(db "SELECT id FROM ci_categories WHERE extension='com_content' AND published=1 ORDER BY id LIMIT 1")"
+test -n "$CI_MAGAZINE_CATEGORY"
+db "UPDATE ci_categories SET alias='magazine' WHERE id=$CI_MAGAZINE_CATEGORY"
 node tests/web-package-upload.mjs
+test "$(db "SELECT COUNT(*) FROM ci_fields WHERE context='com_content.article' AND (name='operaplus-editorial-boxes' OR name LIKE 'operaplus-box-%')")" = 6
+test "$(db "SELECT COUNT(*) FROM ci_fields_groups WHERE context='com_content.article' AND title='Box editoriali'")" = 1
+test "$(db "SELECT COUNT(*) FROM ci_fields_categories WHERE field_id=(SELECT id FROM ci_fields WHERE name='operaplus-editorial-boxes') AND category_id=$CI_MAGAZINE_CATEGORY")" = 1
+echo "Native Magazine field provisioning and category restriction verified."
 mysql --protocol=TCP -h 127.0.0.1 -u joomla_test -N -B joomla_test -e "SELECT element, type FROM ci_extensions WHERE package_id=(SELECT extension_id FROM ci_extensions WHERE element='pkg_operaplus' AND type='package') ORDER BY element;"
 count="$(mysql --protocol=TCP -h 127.0.0.1 -u joomla_test -N -B joomla_test -e "SELECT COUNT(*) FROM ci_extensions WHERE package_id=(SELECT extension_id FROM ci_extensions WHERE element='pkg_operaplus' AND type='package');")"
 test "$count" = 13
