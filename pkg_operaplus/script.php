@@ -28,10 +28,19 @@ return new class implements InstallerScriptInterface {
             require_once JPATH_LIBRARIES . '/operaplus/src/EditorialBoxSetup.php';
             try {
                 if (!\OperaPlus\EditorialBox\Setup::install()) {
-                    Log::add('Opera+ Editorial Box: no unique Magazine category found; field setup skipped.', Log::NOTICE, 'jerror');
+                    $message = 'Opera+ Editorial Box: Magazine category not found or ambiguous; select the root category in System - Opera+ Editorial Box Configuration and Feed, then save the plugin.';
+                    Log::add($message, Log::NOTICE, 'jerror');
+                    $app = \Joomla\CMS\Factory::getApplication();
+                    if ($app->isClient('administrator')) {
+                        $app->enqueueMessage($message, 'notice');
+                    }
                 }
             } catch (\Throwable $setupError) {
-                Log::add('Opera+ Editorial Box: field setup incomplete; verify native custom fields before enabling the plugins.', Log::WARNING, 'jerror');
+                Log::add('Opera+ Editorial Box setup: ' . $setupError->getMessage(), Log::ERROR, 'jerror');
+                $app = \Joomla\CMS\Factory::getApplication();
+                if ($app->isClient('administrator')) {
+                    $app->enqueueMessage('Opera+ Editorial Box: field setup incomplete; review the Joomla error log and save the configuration plugin to retry.', 'warning');
+                }
             }
             return true;
         } catch (\Throwable $e) {

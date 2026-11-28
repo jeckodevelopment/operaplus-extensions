@@ -7,19 +7,38 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Registry\Registry;
+use Joomla\Component\Fields\Administrator\Helper\FieldsHelper;
 
 final class Setup
 {
-    public static function install(): bool
+    public static function configuredCategory(): int
+    {
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $params = $db->setQuery($db->getQuery(true)->select($db->quoteName('params'))
+            ->from($db->quoteName('#__extensions'))
+            ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+            ->where($db->quoteName('folder') . ' = ' . $db->quote('system'))
+            ->where($db->quoteName('element') . ' = ' . $db->quote('operaplus_editorialfeed')))->loadResult();
+        return max(0, (int) (new Registry((string) $params))->get('magazine_category', 0));
+    }
+
+    // Explicit administrative saves may change scope; package upgrades never
+    // silently replace an existing native category assignment.
+    public static function install(?int $rootId = null, bool $syncScope = false): bool
     {
         $app = Factory::getApplication();
         $db = Factory::getContainer()->get(DatabaseInterface::class);
         $factory = $app->bootComponent('com_fields')->getMVCFactory();
         $context = 'com_content.article';
-        $root = $db->setQuery($db->getQuery(true)->select($db->quoteName(['id','lft','rgt']))
+        $rootId ??= self::configuredCategory();
+        $query = $db->getQuery(true)->select($db->quoteName(['id','lft','rgt']))
             ->from($db->quoteName('#__categories'))
             ->where($db->quoteName('extension') . ' = ' . $db->quote('com_content'))
-            ->where($db->quoteName('alias') . ' = ' . $db->quote('magazine')))->loadObjectList();
+            ->where($db->quoteName('published') . ' IN (0, 1)')
+            ->where($rootId > 0 ? $db->quoteName('id') . ' = ' . $rootId
+                : $db->quoteName('alias') . ' = ' . $db->quote('magazine'));
+        $root = $db->setQuery($query)->loadObjectList();
         // Never assign the field to all categories when the Magazine is absent.
         if (count($root) !== 1) {
             return false;
@@ -27,6 +46,7 @@ final class Setup
         $cats = $db->setQuery($db->getQuery(true)->select($db->quoteName('id'))
             ->from($db->quoteName('#__categories'))
             ->where($db->quoteName('extension') . ' = ' . $db->quote('com_content'))
+            ->where($db->quoteName('published') . ' IN (0, 1)')
             ->where($db->quoteName('lft') . ' >= ' . (int) $root[0]->lft)
             ->where($db->quoteName('rgt') . ' <= ' . (int) $root[0]->rgt))->loadColumn();
         if (!$cats) {
@@ -86,7 +106,25 @@ final class Setup
         foreach ($children as $key=>[$label,$type,$params,$required]) {
             $subfields[] = ['customfield'=>$ensure('operaplus-box-' . $key,$label,$type,$params,$required,true),'render_values'=>0];
         }
-        $ensure('operaplus-editorial-boxes','Box editoriali','subform',['repeat'=>1,'max_rows'=>20,'options'=>$subfields],false,false);
+        $parent = $ensure('operaplus-editorial-boxes','Box editoriali','subform',['repeat'=>1,'max_rows'=>20,'options'=>$subfields],false,false);
+        if ($syncScope && $rootId > 0) {
+            // Change only the native category association table. Do not re-save
+            // field definitions, reset ACL, or touch #__fields_values.
+            $db->transactionStart();
+            try {
+                $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__fields_categories'))
+                    ->where($db->quoteName('field_id') . ' = ' . $parent))->execute();
+                foreach ($cats as $cat) {
+                    $association = (object) ['field_id'=>$parent, 'category_id'=>(int) $cat];
+                    $db->insertObject('#__fields_categories', $association);
+                }
+                $db->transactionCommit();
+            } catch (\Throwable $e) {
+                $db->transactionRollback();
+                throw $e;
+            }
+            FieldsHelper::clearFieldsCache();
+        }
         return true;
     }
 }

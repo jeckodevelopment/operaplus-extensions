@@ -65,6 +65,7 @@ try {
   await page.getByRole('button',{name:'Save',exact:true}).click();
   await page.waitForURL(url=>url.searchParams.get('layout')==='edit'&&Number(url.searchParams.get('id'))>0,{timeout:30000});
   const id=Number(new URL(page.url()).searchParams.get('id'));
+  assert.equal(db("SELECT catid FROM ci_content WHERE id="+id),process.env.CI_MAGAZINE_CATEGORY,'Article must actually belong to the selected Magazine subcategory');
   await page.reload();
   await page.waitForFunction(()=>tinymce.get('jform_articletext')?.initialized);
   assert.match(await main(),/\{operabox:[a-f0-9]{32}\}/);
@@ -78,6 +79,7 @@ try {
   await guest.goto(base+'/index.php?option=com_content&view=article&id='+id);
   const box=guest.locator('aside.op-editorial-box');
   await box.waitFor();
+  assert.equal(await box.count(),1);
   assert.equal(await box.locator('h3').innerText(),'CI Box Title');
   assert.equal(await box.locator('strong').innerText(),'CI box formatted body');
   assert.ok(!(await guest.locator('body').innerText()).includes('{operabox:'));
@@ -98,7 +100,7 @@ try {
   assert.ok(!(await guest.locator('body').innerText()).includes('CI box formatted body'));
   db("UPDATE ci_fields SET access=1 WHERE name='operaplus-editorial-boxes'");
   await guest.close();
-  console.log('Native editorial box creation, unsaved selection, saved article and guest rendering OK.');
+  console.log('Native editorial box creation, unsaved selection, saved article in Magazine subcategory and guest rendering OK.');
 } catch(error) {
   await page.screenshot({path:'dist/web-upload/editorial-box-failure.png',fullPage:true}).catch(()=>{});
   console.error(page.url(),(await page.locator('body').innerText()).slice(0,2000));
