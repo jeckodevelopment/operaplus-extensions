@@ -33,8 +33,8 @@ test "$(db "SELECT COUNT(*) FROM ci_fields_categories WHERE field_id=(SELECT id 
 echo "Native Magazine field provisioning and category restriction verified."
 mysql --protocol=TCP -h 127.0.0.1 -u joomla_test -N -B joomla_test -e "SELECT element, type FROM ci_extensions WHERE package_id=(SELECT extension_id FROM ci_extensions WHERE element='pkg_operaplus' AND type='package') ORDER BY element;"
 count="$(mysql --protocol=TCP -h 127.0.0.1 -u joomla_test -N -B joomla_test -e "SELECT COUNT(*) FROM ci_extensions WHERE package_id=(SELECT extension_id FROM ci_extensions WHERE element='pkg_operaplus' AND type='package');")"
-test "$count" = 13
-echo "Native web installer registered all thirteen package children."
+test "$count" = 14
+echo "Native web installer registered all fourteen package children."
 
 # Editor integration after successful native provisioning.
 db "UPDATE ci_extensions SET enabled=1 WHERE type='plugin' AND folder IN ('editors-xtd','content') AND element='operaplus_editorialbox'"

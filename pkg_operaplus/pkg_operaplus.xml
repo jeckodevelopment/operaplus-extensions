@@ -23,6 +23,7 @@
     <file type="plugin" id="operaplus_sitemap" group="system">plg_system_operaplus_sitemap-2.2.0.zip</file>
     <file type="plugin" id="operaplus_editorialbox" group="content">plg_content_operaplus_editorialbox-2.2.0.zip</file>
     <file type="plugin" id="operaplus_editorialbox" group="editors-xtd">plg_editorsxtd_operaplus_editorialbox-2.2.0.zip</file>
+    <file type="plugin" id="operaplus_editorialfeed" group="system">plg_system_operaplus_editorialfeed-2.2.0.zip</file>
   </files>
   <updateservers><server type="extension" priority="1" name="Opera+ Extensions stable">https://github.com/jeckodevelopment/operaplus-extensions/releases/latest/download/updates.xml</server></updateservers>
 </extension>

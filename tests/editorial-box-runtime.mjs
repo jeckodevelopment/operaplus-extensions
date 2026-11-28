@@ -54,7 +54,12 @@ try {
   assert.equal(await dialog.locator('select option:checked').textContent(),'In depth — CI Box Title');
   await dialog.getByRole('button',{name:'Insert',exact:true}).click();
   await dialog.waitFor({state:'hidden'});
+  const placeholder=page.frameLocator('#jform_articletext_ifr').locator('p[data-mce-op-box-label]');
+  await placeholder.waitFor();
+  assert.equal(await placeholder.getAttribute('data-mce-op-box-label'),'Editorial box — CI Box Title');
+  assert.equal(await placeholder.evaluate(p=>getComputedStyle(p).backgroundColor),'rgb(245, 232, 232)');
   const content=await main();
+  assert.ok(!content.includes('data-mce-op-box-label') && !content.includes('Editorial box — CI Box Title'),content);
   assert.match(content,/<p[^>]*>\{operabox:[a-f0-9]{32}\}<\/p>/,content);
   assert.ok(content.indexOf('Before the box.')<content.indexOf('{operabox:') && content.indexOf('{operabox:')<content.indexOf('After the box.'),content);
   await page.getByRole('button',{name:'Save',exact:true}).click();
@@ -63,6 +68,8 @@ try {
   await page.reload();
   await page.waitForFunction(()=>tinymce.get('jform_articletext')?.initialized);
   assert.match(await main(),/\{operabox:[a-f0-9]{32}\}/);
+  await placeholder.waitFor();
+  assert.equal(await placeholder.getAttribute('data-mce-op-box-label'),'Editorial box — CI Box Title');
   const stored = db("SELECT value FROM ci_fields_values WHERE item_id="+id+" AND field_id=(SELECT id FROM ci_fields WHERE name='operaplus-editorial-boxes')");
   assert.ok(stored.includes('CI Box Title') && stored.includes('CI box formatted body'),stored);
   // Publish only the disposable fixture, then verify the real guest article.
@@ -74,6 +81,22 @@ try {
   assert.equal(await box.locator('h3').innerText(),'CI Box Title');
   assert.equal(await box.locator('strong').innerText(),'CI box formatted body');
   assert.ok(!(await guest.locator('body').innerText()).includes('{operabox:'));
+  // Native Joomla blog teaser must not disclose a box or a technical marker.
+  await guest.goto(base+'/index.php?option=com_content&view=category&layout=blog&id='+process.env.CI_MAGAZINE_CATEGORY);
+  assert.equal(await guest.locator('aside.op-editorial-box').count(),0);
+  assert.ok(!(await guest.locator('body').innerText()).includes('{operabox:'));
+  assert.ok(!(await guest.locator('body').innerText()).includes('CI box formatted body'));
+  const rss=await guest.request.get(base+'/index.php?option=com_content&view=category&id='+process.env.CI_MAGAZINE_CATEGORY+'&format=feed&type=rss');
+  assert.equal(rss.status(),200);
+  const xml=await rss.text();
+  assert.ok(xml.includes('CI Editorial Box'),xml.slice(0,1000));
+  assert.ok(!xml.includes('{operabox:') && !xml.includes('CI box formatted body'),xml.slice(0,2000));
+  // Restrict the parent field to Special: a guest may view the article, not its box.
+  db("UPDATE ci_fields SET access=3 WHERE name='operaplus-editorial-boxes'");
+  await guest.goto(base+'/index.php?option=com_content&view=article&id='+id);
+  assert.equal(await guest.locator('aside.op-editorial-box').count(),0);
+  assert.ok(!(await guest.locator('body').innerText()).includes('CI box formatted body'));
+  db("UPDATE ci_fields SET access=1 WHERE name='operaplus-editorial-boxes'");
   await guest.close();
   console.log('Native editorial box creation, unsaved selection, saved article and guest rendering OK.');
 } catch(error) {

@@ -27,4 +27,6 @@ check(Renderer::index([$row,$row]) === [], 'duplicate identifiers');
 check(isset(Renderer::index([$row])[$id]), 'stable index');
 check(Renderer::box(array_replace($row,['type'=>'unknown']), []) === '', 'unknown type');
 check(Renderer::box(array_replace($row,['body'=>'<p> </p>']), []) === '', 'empty body');
+check(Renderer::stripReferences('Before ' . strip_tags($token) . ' after') === 'Before  after', 'plain preview/index token removal');
+check(Renderer::stripReferences('<p>Before</p>' . $token . '<p>After</p>') === '<p>Before</p><p>After</p>', 'preview block removal');
 echo "Editorial box renderer OK\n";

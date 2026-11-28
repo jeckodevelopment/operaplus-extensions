@@ -47,6 +47,13 @@ final class Renderer
         return $out;
     }
 
+    // Preview and index text must never expose the internal reference,
+    // even when an excerpt cuts the paragraph or removes its markup.
+    public static function stripReferences(string $html): string
+    {
+        return preg_replace('~\{operabox:[a-f0-9]{32}\}~', '', self::replace($html, static fn () => '')) ?? '';
+    }
+
     // Reconstruct only the approved editorial formatting. No author-defined
     // styles, events, media, embedded content or executable URL schemes.
     public static function sanitize(string $html): string
