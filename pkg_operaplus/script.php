@@ -25,6 +25,14 @@ return new class implements InstallerScriptInterface {
             $map = new \JNamespacePsr4Map();
             $map->create();
             $map->load();
+            require_once JPATH_LIBRARIES . '/operaplus/src/EditorialBoxSetup.php';
+            try {
+                if (!\OperaPlus\EditorialBox\Setup::install()) {
+                    Log::add('Opera+ Editorial Box: no unique Magazine category found; field setup skipped.', Log::NOTICE, 'jerror');
+                }
+            } catch (\Throwable $setupError) {
+                Log::add('Opera+ Editorial Box: field setup incomplete; verify native custom fields before enabling the plugins.', Log::WARNING, 'jerror');
+            }
             return true;
         } catch (\Throwable $e) {
             Log::add('Opera+ Extensions: namespace map refresh failed. Regenerate the Joomla namespace cache before enabling new plugins.', Log::WARNING, 'jerror');
