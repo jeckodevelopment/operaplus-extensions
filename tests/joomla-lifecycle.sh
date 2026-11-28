@@ -3,10 +3,10 @@
 set -euo pipefail
 : "${JOOMLA_ROOT:?Set JOOMLA_ROOT to the isolated test installation}"
 test -f "$JOOMLA_ROOT/configuration.php"
-packages=(lib_operaplus plg_fields_operaplusatlas mod_operaplus_atlas mod_operaplus_cta plg_editorsxtd_operaplus_templates plg_system_operaplus_masthead plg_mediaaction_operaplus_imageoptimizer plg_system_operaplus_imagefeedback plg_editorsxtd_operaplus_gallery plg_content_operaplus_gallery plg_system_operaplus_sitemap plg_content_operaplus_editorialbox plg_editorsxtd_operaplus_editorialbox)
-elements=(operaplus operaplusatlas mod_operaplus_atlas mod_operaplus_cta operaplus_templates operaplus_masthead operaplus_imageoptimizer operaplus_imagefeedback operaplus_gallery operaplus_gallery operaplus_sitemap operaplus_editorialbox operaplus_editorialbox)
-types=(library plugin module module plugin plugin plugin plugin plugin plugin plugin plugin plugin)
-groups=("" fields "" "" editors-xtd system media-action system editors-xtd content system content editors-xtd)
+packages=(lib_operaplus plg_fields_operaplusatlas mod_operaplus_atlas mod_operaplus_cta plg_editorsxtd_operaplus_templates plg_system_operaplus_masthead plg_mediaaction_operaplus_imageoptimizer plg_system_operaplus_imagefeedback plg_editorsxtd_operaplus_gallery plg_content_operaplus_gallery plg_system_operaplus_sitemap plg_content_operaplus_editorialbox plg_editorsxtd_operaplus_editorialbox plg_system_operaplus_editorialfeed)
+elements=(operaplus operaplusatlas mod_operaplus_atlas mod_operaplus_cta operaplus_templates operaplus_masthead operaplus_imageoptimizer operaplus_imagefeedback operaplus_gallery operaplus_gallery operaplus_sitemap operaplus_editorialbox operaplus_editorialbox operaplus_editorialfeed)
+types=(library plugin module module plugin plugin plugin plugin plugin plugin plugin plugin plugin plugin)
+groups=("" fields "" "" editors-xtd system media-action system editors-xtd content system content editors-xtd system)
 root="$(pwd)"
 db() { mysql --protocol=TCP -h 127.0.0.1 -u joomla_test -N -B joomla_test -e "$1"; }
 id_for() { db "SELECT extension_id FROM ci_extensions WHERE element='${elements[$1]}' AND type='${types[$1]}' AND folder='${groups[$1]}'"; }
@@ -58,7 +58,7 @@ for ((i=${#packages[@]}-1;i>=0;i--)); do
   (cd "$JOOMLA_ROOT" && php cli/joomla.php extension:remove "$id" --no-interaction)
   test -z "$(id_for "$i")"
 done
-echo "All thirteen extensions installed, reinstalled and removed using Joomla's native installer."
+echo "All fourteen extensions installed, reinstalled and removed using Joomla's native installer."
 
 # Test the cumulative package separately from the individual extensions.
 version="$(cat VERSION)"
@@ -74,4 +74,4 @@ done
 test -f "$JOOMLA_ROOT/media/mod_operaplus_atlas/css/atlas.css"
 (cd "$JOOMLA_ROOT" && php cli/joomla.php extension:remove "$pkg_id" --no-interaction)
 for i in "${!packages[@]}"; do test -z "$(id_for "$i")"; done
-echo "Cumulative package installed with all thirteen children and removed cleanly."
+echo "Cumulative package installed with all fourteen children and removed cleanly."

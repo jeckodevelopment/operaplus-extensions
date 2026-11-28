@@ -86,6 +86,11 @@ try {
   assert.equal(await guest.locator('aside.op-editorial-box').count(),0);
   assert.ok(!(await guest.locator('body').innerText()).includes('{operabox:'));
   assert.ok(!(await guest.locator('body').innerText()).includes('CI box formatted body'));
+  const rss=await guest.request.get(base+'/index.php?option=com_content&view=category&id='+process.env.CI_MAGAZINE_CATEGORY+'&format=feed&type=rss');
+  assert.equal(rss.status(),200);
+  const xml=await rss.text();
+  assert.ok(xml.includes('CI Editorial Box'),xml.slice(0,1000));
+  assert.ok(!xml.includes('{operabox:') && !xml.includes('CI box formatted body'),xml.slice(0,2000));
   // Restrict the parent field to Special: a guest may view the article, not its box.
   db("UPDATE ci_fields SET access=3 WHERE name='operaplus-editorial-boxes'");
   await guest.goto(base+'/index.php?option=com_content&view=article&id='+id);

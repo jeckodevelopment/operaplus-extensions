@@ -43,13 +43,13 @@ test "$(db "SELECT package_id FROM ci_extensions WHERE extension_id=$sitemap_id"
 # Keep unrelated editor runtime tests isolated from this opt-in plugin.
 db "UPDATE ci_extensions SET enabled=0 WHERE extension_id=$sitemap_id"
 test "$(db "SELECT extension_id FROM ci_extensions WHERE element='pkg_operaplus' AND type='package'")" = "$package"
-test "$(db "SELECT COUNT(*) FROM ci_extensions WHERE package_id=$package AND JSON_UNQUOTE(JSON_EXTRACT(manifest_cache,'$.version'))='$version'")" = 13
+test "$(db "SELECT COUNT(*) FROM ci_extensions WHERE package_id=$package AND JSON_UNQUOTE(JSON_EXTRACT(manifest_cache,'$.version'))='$version'")" = 14
 test "$(db "SELECT field_id,item_id,value FROM ci_fields_values WHERE item_id='$article' ORDER BY field_id,value")" = "$before"
 test "$(db "SELECT params FROM ci_modules WHERE id=$module")" = "$settings"
 test "$(db "SELECT COUNT(*) FROM ci_modules_menu WHERE moduleid=$module AND menuid=0")" = 1
 test "$(db "SELECT COUNT(*) FROM ci_extensions WHERE enabled=1 AND element IN ('operaplusatlas','operaplus_templates') AND type='plugin'")" = 2
 # Check exact installed provider bytes, not only the database manifest version.
-for mapping in 'fields/operaplusatlas:plg_fields_operaplusatlas' 'editors-xtd/operaplus_templates:plg_editorsxtd_operaplus_templates' 'system/operaplus_masthead:plg_system_operaplus_masthead' 'media-action/operaplus_imageoptimizer:plg_mediaaction_operaplus_imageoptimizer' 'system/operaplus_imagefeedback:plg_system_operaplus_imagefeedback' 'editors-xtd/operaplus_gallery:plg_editorsxtd_operaplus_gallery' 'content/operaplus_gallery:plg_content_operaplus_gallery' 'system/operaplus_sitemap:plg_system_operaplus_sitemap' 'content/operaplus_editorialbox:plg_content_operaplus_editorialbox' 'editors-xtd/operaplus_editorialbox:plg_editorsxtd_operaplus_editorialbox'; do
+for mapping in 'fields/operaplusatlas:plg_fields_operaplusatlas' 'editors-xtd/operaplus_templates:plg_editorsxtd_operaplus_templates' 'system/operaplus_masthead:plg_system_operaplus_masthead' 'media-action/operaplus_imageoptimizer:plg_mediaaction_operaplus_imageoptimizer' 'system/operaplus_imagefeedback:plg_system_operaplus_imagefeedback' 'editors-xtd/operaplus_gallery:plg_editorsxtd_operaplus_gallery' 'content/operaplus_gallery:plg_content_operaplus_gallery' 'system/operaplus_sitemap:plg_system_operaplus_sitemap' 'content/operaplus_editorialbox:plg_content_operaplus_editorialbox' 'editors-xtd/operaplus_editorialbox:plg_editorsxtd_operaplus_editorialbox' 'system/operaplus_editorialfeed:plg_system_operaplus_editorialfeed'; do
   installed="$JOOMLA_ROOT/plugins/${mapping%%:*}/services/provider.php"
   expected="$root/${mapping#*:}/services/provider.php"
   cmp "$expected" "$installed"
