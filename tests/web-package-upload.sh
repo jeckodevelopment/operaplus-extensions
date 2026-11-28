@@ -35,3 +35,7 @@ mysql --protocol=TCP -h 127.0.0.1 -u joomla_test -N -B joomla_test -e "SELECT el
 count="$(mysql --protocol=TCP -h 127.0.0.1 -u joomla_test -N -B joomla_test -e "SELECT COUNT(*) FROM ci_extensions WHERE package_id=(SELECT extension_id FROM ci_extensions WHERE element='pkg_operaplus' AND type='package');")"
 test "$count" = 13
 echo "Native web installer registered all thirteen package children."
+
+# Editor integration after successful native provisioning.
+db "UPDATE ci_extensions SET enabled=1 WHERE type='plugin' AND folder IN ('editors-xtd','content') AND element='operaplus_editorialbox'"
+node tests/editorial-box-runtime.mjs
