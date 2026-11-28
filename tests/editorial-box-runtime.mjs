@@ -51,7 +51,7 @@ try {
   await page.getByRole('menuitem',{name:'Editorial box',exact:true}).click();
   const dialog=page.locator('dialog.op-editorial-box-picker[open]');
   await dialog.waitFor();
-  await dialog.getByText('In depth — CI Box Title',{exact:true}).waitFor();
+  assert.equal(await dialog.locator('select option:checked').textContent(),'In depth — CI Box Title');
   await dialog.getByRole('button',{name:'Insert',exact:true}).click();
   await dialog.waitFor({state:'hidden'});
   const content=await main();
