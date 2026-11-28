@@ -4,7 +4,7 @@ use Joomla\CMS\Factory;
 use Joomla\Database\DatabaseInterface;
 
 /** Enable the feed companion on first installation, never change existing settings. */
-class PlgSystemOperaplus_imagefeedbackInstallerScript
+class PlgSystemOperaplus_editorialfeedInstallerScript
 {
     public function postflight($type, $parent): bool
     {
