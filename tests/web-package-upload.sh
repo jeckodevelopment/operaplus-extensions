@@ -41,5 +41,6 @@ echo "Native web installer registered all fourteen package children."
 
 # Editor integration after successful native provisioning.
 db "UPDATE ci_extensions SET enabled=1 WHERE type='plugin' AND folder IN ('editors-xtd','content') AND element='operaplus_editorialbox'"
-node tests/editorial-box-runtime.mjs
+# Production articles are published in descendants, not in the editorial root.
+CI_MAGAZINE_CATEGORY="$(db "SELECT id FROM ci_categories WHERE alias='ci-magazine-child' AND extension='com_content'")" node tests/editorial-box-runtime.mjs
 node tests/editorial-box-configuration.mjs --verify-values
