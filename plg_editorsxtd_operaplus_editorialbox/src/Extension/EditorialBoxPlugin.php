@@ -43,9 +43,10 @@ final class EditorialBoxPlugin extends CMSPlugin implements SubscriberInterface
         }
         $wa->useScript($asset);
         $labels = [];
-        foreach (['button','select','empty','insert','cancel','duplicate','detail','opinion','note','context'] as $key) {
+        foreach (['button','select','empty','insert','cancel','duplicate','missing','detail','opinion','note','context'] as $key) {
             $labels[$key] = Text::_('PLG_OPEBOX_' . strtoupper($key));
         }
+        $app->getDocument()->addScriptOptions('operaplus.editorialBox', ['labels'=>$labels, 'map'=>$map, 'field'=>Fields::NAME]);
         $event->getButtonsRegistry()->add(new Button($this->_name, [
             'action'=>'operaplus-insert-editorial-box', 'text'=>$labels['button'], 'icon'=>'file-alt',
             'name'=>$this->_type . '_' . $this->_name,

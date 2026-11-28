@@ -25,15 +25,20 @@ final class EditorialBoxPlugin extends CMSPlugin implements SubscriberInterface
     {
         $app = $this->getApplication();
         $item = $event->getItem();
-        if (!$app->isClient('site') || !isset($item->text) || !is_string($item->text)
+        $context = $event->getContext();
+        if ((!$app->isClient('site') && $context !== 'com_finder.indexer') || !isset($item->text) || !is_string($item->text)
             || !str_contains($item->text, '{operabox:')) {
             return;
         }
         require_once JPATH_LIBRARIES . '/operaplus/src/EditorialBoxRenderer.php';
         $render = static fn(string $id): string => '';
-        if ($event->getContext() === 'com_content.article' && $app->getInput()->getCmd('view') === 'article'
+        $fullArticle = $app->isClient('site') && $context === 'com_content.article'
+            && $app->getInput()->getCmd('option') === 'com_content'
+            && $app->getInput()->getCmd('view') === 'article'
+            && $event->getParams()->get('access-view', false)
             && !$event->getParams()->get('intro_only') && (int) ($item->id ?? 0) > 0
-            && $app->getDocument()->getType() === 'html') {
+            && $app->getDocument()->getType() === 'html';
+        if ($fullArticle) {
             require_once JPATH_LIBRARIES . '/operaplus/src/EditorialBoxFields.php';
             $rows = Renderer::index(Fields::rows($item));
             $labels = [];
@@ -42,6 +47,9 @@ final class EditorialBoxPlugin extends CMSPlugin implements SubscriberInterface
             }
             $render = static fn(string $id): string => isset($rows[$id]) ? Renderer::box($rows[$id], $labels) : '';
         }
-        $item->text = Renderer::replace($item->text, $render);
+        $item->text = $fullArticle ? Renderer::replace($item->text, $render) : Renderer::stripReferences($item->text);
+        if (isset($item->introtext) && is_string($item->introtext)) {
+            $item->introtext = Renderer::stripReferences($item->introtext);
+        }
     }
 }
