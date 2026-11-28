@@ -1,12 +1,12 @@
 # Changelog
 
-## 2.2.1 — development
+## 2.2.1 — 2026-11-28
 
 - BOX-T01: select the actual editorial root category in the system configuration/feed plugin; save to create missing fields or deliberately synchronize scope without reinstalling. Automatic alias matching remains optional. Preserve existing custom-field IDs, permissions and values, report missing/ambiguous categories and setup errors.
 
 ## 2.2.0 — 2026-11-28
 
-- Opera+ Editorial Box: repeatable native custom fields, editor picker, safe article rendering and responsive Magazine styling (coordinated template update). Pending runtime and manual acceptance.
+- Opera+ Editorial Box: repeatable native custom fields, editor picker, safe article rendering and responsive Magazine styling (coordinated template update). Runtime and manual acceptance completed with 2.2.1 (BOX-T01–T07, 53/53).
 
 ## 2.1.0 — development (unreleased)
 
