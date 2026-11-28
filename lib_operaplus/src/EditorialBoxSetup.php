@@ -115,7 +115,8 @@ final class Setup
                 $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__fields_categories'))
                     ->where($db->quoteName('field_id') . ' = ' . $parent))->execute();
                 foreach ($cats as $cat) {
-                    $db->insertObject('#__fields_categories', (object) ['field_id'=>$parent, 'category_id'=>(int) $cat]);
+                    $association = (object) ['field_id'=>$parent, 'category_id'=>(int) $cat];
+                    $db->insertObject('#__fields_categories', $association);
                 }
                 $db->transactionCommit();
             } catch (\Throwable $e) {
