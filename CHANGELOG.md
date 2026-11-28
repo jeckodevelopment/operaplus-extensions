@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.0 — development (unreleased)
+
+- Opera+ Editorial Box: repeatable native custom fields, editor picker, safe article rendering and responsive Magazine styling (coordinated template update). Pending runtime and manual acceptance.
+
 ## 2.1.0 — development (unreleased)
 
 - Integrate Opera+ Sitemap into the cumulative package and native update feed. Add installer lifecycle and standalone adoption checks; preserve plugin settings and enabled state.

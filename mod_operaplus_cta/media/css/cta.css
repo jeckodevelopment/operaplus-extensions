@@ -1,5 +1,5 @@
 .op-cta-shell{container-type:inline-size}
-.op-cta{--op-cta-bg:#f5e8e8;--op-cta-ink:#42252c;--op-cta-accent:#632b3a;display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;position:relative;isolation:isolate;overflow:hidden;padding:1.35rem;background:var(--op-cta-bg);color:var(--op-cta-ink)}
+.op-cta{--op-cta-bg:var(--op-highlight-bg,#f5e8e8);--op-cta-ink:var(--op-highlight-ink,#42252c);--op-cta-accent:#632b3a;display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;position:relative;isolation:isolate;overflow:hidden;padding:1.35rem;background:var(--op-cta-bg);color:var(--op-cta-ink)}
 .op-cta--dark{--op-cta-bg:#632b3a;--op-cta-ink:#fff8f2;--op-cta-accent:#fff8f2}
 .op-cta--atlas{--op-cta-bg:#f3ece1}
 .op-cta--atlas.op-cta--has-image{grid-template-columns:minmax(0,1fr) minmax(0,.78fr);align-items:center}

@@ -16,6 +16,8 @@ try {
   await page.getByRole('button',{name:'Log in',exact:true}).click();
   await page.getByText('Home Dashboard',{exact:true}).first().waitFor({state:'visible',timeout:30000});
   await page.waitForLoadState('networkidle');
+  // Install twice through the same native UI: field setup must be idempotent.
+  for(let attempt=0;attempt<2;attempt++){
   await page.goto(base+'/administrator/index.php?option=com_installer&view=install');
   await page.getByRole('tab',{name:'Upload Package File'}).click();
   const picker=page.waitForEvent('filechooser');
@@ -26,7 +28,8 @@ try {
   await page.getByText('Installation of the package was successful.',{exact:true}).waitFor({state:'visible',timeout:60000});
   await page.waitForLoadState('domcontentloaded');
   await page.screenshot({path:'dist/web-upload/result.png',fullPage:true});
-  console.log('Native Joomla web upload accepted '+zip);
+  }
+  console.log('Native Joomla web upload and reinstall accepted '+zip);
 } catch(error) {
   await page.screenshot({path:'dist/web-upload/failure.png',fullPage:true}).catch(()=>{});
   console.error('Page:',page.url(),(await page.locator('body').innerText()).slice(0,3000));
