@@ -21,12 +21,15 @@ for i in {1..30}; do
   if curl -fsS http://127.0.0.1:8080/administrator/index.php >/dev/null; then break; fi
   sleep 1
 done
-# Existing native category becomes the Magazine root in this disposable fixture.
+# Deliberately reproduce a site without any magazine alias.
 db() { mysql --protocol=TCP -h 127.0.0.1 -u joomla_test -N -B joomla_test -e "$1"; }
 export CI_MAGAZINE_CATEGORY="$(db "SELECT id FROM ci_categories WHERE extension='com_content' AND published=1 ORDER BY id LIMIT 1")"
 test -n "$CI_MAGAZINE_CATEGORY"
-db "UPDATE ci_categories SET alias='magazine' WHERE id=$CI_MAGAZINE_CATEGORY"
+db "UPDATE ci_categories SET alias='ci-old-root' WHERE id=$CI_MAGAZINE_CATEGORY"
 node tests/web-package-upload.mjs
+test "$(db "SELECT COUNT(*) FROM ci_fields WHERE name='operaplus-editorial-boxes'")" = 0
+node tests/editorial-box-configuration.mjs
+export CI_MAGAZINE_CATEGORY="$(db "SELECT id FROM ci_categories WHERE alias='ci-actual-magazine' AND extension='com_content'")"
 test "$(db "SELECT COUNT(*) FROM ci_fields WHERE context='com_content.article' AND (name='operaplus-editorial-boxes' OR name LIKE 'operaplus-box-%')")" = 6
 test "$(db "SELECT COUNT(*) FROM ci_fields_groups WHERE context='com_content.article' AND title='Box editoriali'")" = 1
 test "$(db "SELECT COUNT(*) FROM ci_fields_categories WHERE field_id=(SELECT id FROM ci_fields WHERE name='operaplus-editorial-boxes') AND category_id=$CI_MAGAZINE_CATEGORY")" = 1
@@ -39,3 +42,4 @@ echo "Native web installer registered all fourteen package children."
 # Editor integration after successful native provisioning.
 db "UPDATE ci_extensions SET enabled=1 WHERE type='plugin' AND folder IN ('editors-xtd','content') AND element='operaplus_editorialbox'"
 node tests/editorial-box-runtime.mjs
+node tests/editorial-box-configuration.mjs --verify-values
