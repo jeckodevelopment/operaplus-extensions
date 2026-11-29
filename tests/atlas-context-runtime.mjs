@@ -22,9 +22,12 @@ try {
   const first=await visit();assert.ok(first.ok(),'Public article did not render');
   assert.equal(await cards.count(),1);
   assert.equal(await headings.innerText(),'CI composer','Persisted primary must win');
+  assert.equal(await cards.locator('img').count(),0,'Stale remote image must be rejected');
   assert.equal(await cards.locator('.op-atlas-link').count(),0,'Composer without route must not get a link');
   primary('opera:ci-opera');await visit();
   assert.equal(await headings.innerText(),'CI opera');
+  assert.match(await cards.locator('img').getAttribute('src'),/^https:\/\/opera\.plus\/atlas\/assets\/images\/media\/[a-f0-9]{64}\.webp$/);
+  assert.equal(await cards.locator('.op-atlas-credit').count(),1);
   assert.equal(await cards.locator('a.op-atlas-link').getAttribute('href'),'https://opera.plus/atlas/opere/ci-opera/');
   config({show_all:1});await visit();
   assert.equal(await cards.count(),2);assert.equal((await headings.allTextContents())[0],'CI opera');
