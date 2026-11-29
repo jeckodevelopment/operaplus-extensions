@@ -5,7 +5,7 @@ namespace OperaPlus\Atlas;
 
 final class Index
 {
-    public const ENDPOINT = 'https://raw.githubusercontent.com/jeckodevelopment/opera-atlas/main/public/integrations/v1/entities.json';
+    public const ENDPOINT = 'https://opera.plus/atlas/entities-local.json';
     public const MAX_BYTES = 4194304;
     private const RETRY_SECONDS = 300;
 
@@ -37,7 +37,8 @@ final class Index
             }
         }
         if (!in_array($image['license'], ['Public Domain','CC0-1.0','CC-BY-4.0','CC-BY-SA-4.0','CC-BY-3.0','CC-BY-SA-3.0'], true)
-            || !self::https($image['url'], ['upload.wikimedia.org','thumb.wikimedia.org','commons.wikimedia.org','opera.plus'])
+            || !self::https($image['url'], ['opera.plus'])
+            || !preg_match('~^https://opera\.plus/atlas/assets/images/media/[a-f0-9]{64}\.(?:webp|jpg|png)$~D', $image['url'])
             || !self::https($image['source_url'], ['commons.wikimedia.org','opera.plus'])
             || !self::https($image['license_url'], ['creativecommons.org','rightsstatements.org','commons.wikimedia.org'])) {
             return null;
