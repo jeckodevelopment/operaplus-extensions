@@ -33,10 +33,10 @@ try {
       for (const kind of ['public-domain','cc0']) {
         const card=page.locator('[data-case="atlas-'+kind+'"]');
         assert.equal(await card.locator('img').count(),1);
-        assert.equal(await card.locator('.op-atlas-credit').count(),0);
-        assert.equal(await card.locator('.op-atlas-entity').evaluate(el=>el.lastElementChild.className),'op-atlas-link');
+        assert.equal(await card.locator('.op-atlas-credit').count(),1);
+        assert.equal(await card.locator('.op-atlas-link').count(),1);
       }
-      for(const kind of ['portrait','no-link','share-alike','fallback']){
+      for(const kind of ['portrait','no-link','share-alike','fallback','public-domain','cc0']){
         const card=page.locator('[data-case="atlas-'+kind+'"]');
         const details=card.locator('details.op-atlas-credit');
         assert.equal(await details.count(),1);
