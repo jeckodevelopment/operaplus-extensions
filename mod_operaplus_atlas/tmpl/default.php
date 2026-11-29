@@ -23,7 +23,7 @@ $e = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SU
             <details class="op-atlas-credit">
                 <summary><?php echo Text::_('MOD_OPERAPLUS_ATLAS_IMAGE_CREDITS'); ?></summary>
                 <p class="op-atlas-credit-content"><?php echo $e($image['credit']); ?> · <a href="<?php echo $e($image['source_url']); ?>"><?php echo Text::_('MOD_OPERAPLUS_ATLAS_IMAGE_SOURCE'); ?></a> · <a href="<?php echo $e($image['license_url']); ?>"><?php echo $e($image['license']); ?></a></p>
-                <?php if (!empty($image['modifications']) && $image['modifications'] !== 'Original bytes preserved; no modification.' && $image['modifications'] !== 'Commons rendition, bytes unchanged') : ?><p class="op-atlas-credit-content"><?php echo $e($image['modifications']); ?></p><?php endif; ?>
+                <?php if (!empty($image['modifications']) && $image['modifications'] !== 'Original bytes preserved; no modification.' && $image['modifications'] !== 'Commons rendition, bytes unchanged') : ?><p class="op-atlas-credit-content"><?php echo Text::_('MOD_OPERAPLUS_ATLAS_IMAGE_ADAPTED'); ?></p><?php endif; ?>
                 <?php if (!str_contains($image['credit'], $image['author'])) : ?><p class="op-atlas-credit-content"><?php echo $e($image['author']); ?></p><?php endif; ?>
             </details>
         <?php endif; ?>
