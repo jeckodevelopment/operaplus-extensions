@@ -10,3 +10,20 @@ CI produces preview ZIPs for all five extensions and a cumulative package. Nativ
 For all displayed images, including Public Domain and CC0, a compact native disclosure labeled Image credits preserves the author/credit, original source and license links, even when an entity has no Atlas page. The same rule applies to fallback images. The index metadata and attribution on Atlas are unchanged.
 
 The release-candidate CI exercises the actual guest frontend after upgrading the 0.3.3 installation, including associated primary, all entities, unassociated primary, field/article access, unpublished and scheduled articles, unrelated pages, manual mode and empty states. Template chrome and sidebar collapse remain template requirements.
+
+## ATLAS-LOCAL — production acceptance (2.2.2)
+
+On 29 November 2026 the site operator reported all eight production checks passed:
+
+| Check | Result |
+| --- | --- |
+| Manual Atlas module | PASS |
+| Contextual Atlas module | PASS |
+| Work images | PASS |
+| Composer portraits | PASS |
+| Local-only image loading | PASS |
+| Correct and concise image attribution | PASS |
+| Existing editorial Atlas associations preserved | PASS |
+| No visual regressions | PASS |
+
+**8/8 passed; ATLAS-LOCAL accepted.** Atlas deployment [46281244356](https://github.com/jeckodevelopment/opera-atlas/actions/runs/46281244356), integration PR #38 and stable release PR #39. Release workflow [46282433676](https://github.com/jeckodevelopment/operaplus-extensions/actions/runs/46282433676) passed both lifecycle matrices, web upload, code quality and public package/feed verification. The stable release remains immutable; this is a documentation-only record of the operator's manual acceptance. No further production checks are pending for this specific acceptance scope.
