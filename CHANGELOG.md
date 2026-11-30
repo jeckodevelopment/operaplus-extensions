@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.2 — 2026-11-29
+
+- Use the localized Atlas integration index and reject remote image URLs, including legacy cached values. Preserve editorial associations and show concise image credits and adaptation notices.
+- Stable release verification passed; production ATLAS-LOCAL acceptance reported by the operator on 29 November 2026 (8/8). See `docs/ATLAS.md`.
+
 ## 2.2.1 — 2026-11-28
 
 - BOX-T01: select the actual editorial root category in the system configuration/feed plugin; save to create missing fields or deliberately synchronize scope without reinstalling. Automatic alias matching remains optional. Preserve existing custom-field IDs, permissions and values, report missing/ambiguous categories and setup errors.
