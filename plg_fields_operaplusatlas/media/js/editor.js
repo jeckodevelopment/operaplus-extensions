@@ -8,6 +8,9 @@
     const selected = field => Array.from(field.selectedOptions).filter(option => option.value);
     const values = field => selected(field).map(option => option.value);
     const editable = field => !field.matches(':disabled,[readonly],[aria-disabled="true"]');
+    // Joomla renders the XML class on the Fancy Select wrapper, not on its select.
+    const associationSelector = 'joomla-field-fancy-select.op-atlas-associations select[name="jform[com_fields][atlas-entities][]"]';
+    const primarySelector = 'joomla-field-fancy-select.op-atlas-primary select[name="jform[com_fields][atlas-primary]"]';
     const hiddenClass = 'op-atlas-native-hidden';
     const element = (tag, className, text) => {
         const node = document.createElement(tag);
@@ -27,8 +30,8 @@
     function enhance(multiple) {
         const form = multiple.form;
         if (!form || multiple.dataset.opAtlasEnhanced || !multiple.multiple || !editable(multiple)) return;
-        const matches = form.querySelectorAll('select.op-atlas-primary');
-        if (matches.length !== 1 || form.querySelectorAll('select.op-atlas-associations').length !== 1) return;
+        const matches = form.querySelectorAll(primarySelector);
+        if (matches.length !== 1 || form.querySelectorAll(associationSelector).length !== 1) return;
         const primary = matches[0];
         if (primary.multiple || primary.required || !editable(primary)) return;
         const multiFancy = multiple.closest('joomla-field-fancy-select');
@@ -158,10 +161,12 @@
     }
 
     const init = () => {
-        document.querySelectorAll('select.op-atlas-associations').forEach(enhance);
+        document.querySelectorAll(associationSelector).forEach(enhance);
     };
     const start = () => {
         customElements.whenDefined('joomla-field-fancy-select').then(init);
+        // Joomla may defer Choices initialization until window.load.
+        if (document.readyState !== 'complete') window.addEventListener('load', init, {once: true});
         document.addEventListener('joomla:updated', init);
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once: true});
