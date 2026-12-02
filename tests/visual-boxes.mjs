@@ -43,12 +43,7 @@ try {
       for(const kind of ['portrait','no-link','share-alike','fallback','public-domain','cc0']){
         const card=page.locator('[data-case="atlas-'+kind+'"]');
         assert.equal(await card.locator('.op-atlas-credit').count(),0);
-        const credit=card.locator('.op-atlas-image a');
-        assert.equal(await credit.count(),1);
-        assert.equal(await credit.getAttribute('href'),'https://opera.plus/atlas/credits.html#module-image-'+'a'.repeat(64)+'.webp');
-        assert.match(await credit.getAttribute('aria-label'),/Crediti immagine/);
-        await credit.focus();
-        assert.equal(await credit.evaluate(el=>document.activeElement===el),true);
+        assert.equal(await card.locator('.op-atlas-image a').count(),0,'Images must not be links');
       }
       const buttons=await page.locator('.op-cta__button,.op-atlas-link').evaluateAll(nodes=>nodes.map(a=>({text:a.textContent.trim(),color:getComputedStyle(a).color,background:getComputedStyle(a).backgroundColor,fill:getComputedStyle(a).webkitTextFillColor,height:a.getBoundingClientRect().height,font:parseFloat(getComputedStyle(a).fontSize),dark:!!a.closest('.op-cta--dark')})));
       for(const b of buttons){assert.ok(b.text && b.height>=44 && b.font===14, 'Button label/size regression');assert.equal(b.color,b.dark?'rgb(99, 43, 58)':'rgb(255, 255, 255)');assert.notEqual(b.color,b.background);assert.equal(b.fill,b.color);}

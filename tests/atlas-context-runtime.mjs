@@ -28,7 +28,7 @@ try {
   assert.equal(await headings.innerText(),'CI opera');
   assert.match(await cards.locator('img').getAttribute('src'),/^https:\/\/opera\.plus\/atlas\/assets\/images\/media\/[a-f0-9]{64}\.webp$/);
   assert.equal(await cards.locator('.op-atlas-credit').count(),0,'No duplicate visible credits');
-  assert.equal(await cards.locator('.op-atlas-image a').getAttribute('href'),'https://opera.plus/atlas/credits.html#module-image-'+ 'a'.repeat(64)+'.webp');
+  assert.equal(await cards.locator('.op-atlas-image a').count(),0,'Images must not be links');
   assert.equal(await cards.locator('a.op-atlas-link').getAttribute('href'),'https://opera.plus/atlas/opere/ci-opera/');
   config({show_all:1});await visit();
   assert.equal(await cards.count(),2);assert.equal((await headings.allTextContents())[0],'CI opera');
