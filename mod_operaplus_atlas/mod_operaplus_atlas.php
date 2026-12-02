@@ -45,7 +45,7 @@ if (is_file($library)) {
         }
     }
     if ($refs) {
-        $index = Index::load(JPATH_CACHE . '/operaplus-atlas-v1.json');
+        $index = Index::load(JPATH_CACHE . '/operaplus-atlas-v1.json', requiredRefs: $refs);
         $entities = Index::resolve($index, $refs, (bool) $params->get('show_all', 0), $primary);
     }
 }
