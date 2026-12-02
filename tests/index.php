@@ -68,4 +68,37 @@ foreach ([$composer['url'], null, 'https://evil.example/atlas/compositori/giusep
     $decoded = Index::decode(json_encode(['schema_version'=>1,'source_revision'=>str_repeat('a',40),'entities'=>[$candidate]], JSON_THROW_ON_ERROR));
     check($decoded['composer:oa-c-000041']['url'] === ($url === $composer['url'] ? $url : null), 'Composer route policy failed');
 }
+// A fresh pre-route cache must not suppress a composer CTA for an hour.
+$oldComposer = array_replace($composer, ['url'=>null]);
+$encodeComposer = static fn (array $entity): string => json_encode(
+    ['schema_version'=>1,'source_revision'=>str_repeat('a',40),'entities'=>[$entity]], JSON_THROW_ON_ERROR);
+$dir = sys_get_temp_dir() . '/operaplus-routes-' . bin2hex(random_bytes(8));
+mkdir($dir);
+$file = $dir . '/cache.json';
+$ref = 'composer:oa-c-000041';
+try {
+    file_put_contents($file, $encodeComposer($oldComposer));
+    $calls = 0;
+    $fetch = static function () use (&$calls, $encodeComposer, $composer): string {
+        $calls++;
+        return $encodeComposer($composer);
+    };
+    check(Index::load($file, $fetch, requiredRefs: ['opera:other'])[$ref]['url'] === null && $calls === 0, 'Unrelated request should use fresh cache');
+    check(Index::load($file, $fetch, requiredRefs: [$ref])[$ref]['url'] === $composer['url'] && $calls === 1, 'Fresh legacy cache suppressed composer route');
+    check(Index::load($file, $fetch, requiredRefs: [$ref])[$ref]['url'] === $composer['url'] && $calls === 1, 'Valid composer route should use fresh cache');
+    file_put_contents($file, $encodeComposer($oldComposer));
+    $missing = static function () use (&$calls, $encodeComposer, $oldComposer): string {
+        $calls++;
+        return $encodeComposer($oldComposer);
+    };
+    check(Index::load($file, $missing, requiredRefs: [$ref])[$ref]['url'] === null && $calls === 2, 'Missing route must stay absent');
+    check(Index::load($file, $fetch, requiredRefs: [$ref])[$ref]['url'] === null && $calls === 2, 'Missing route refresh must respect cooldown');
+    file_put_contents($file . '.lock', (string) (time() - 301));
+    check(Index::load($file, static fn () => throw new RuntimeException('Offline'), requiredRefs: [$ref])[$ref]['url'] === null, 'Offline refresh must preserve cached entity');
+    check(file_get_contents($file) === $encodeComposer($oldComposer), 'Offline refresh destroyed last known good');
+} finally {
+    if (is_file($file)) unlink($file);
+    if (is_file($file . '.lock')) unlink($file . '.lock');
+    rmdir($dir);
+}
 echo "Atlas index tests passed\n";
