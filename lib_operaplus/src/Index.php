@@ -103,10 +103,26 @@ final class Index
         }
     }
 
-    public static function load(string $cacheFile, ?callable $fetch = null, int $ttl = 3600): array
+    // An index saved before composer detail routes were introduced can be valid
+    // but incomplete. Refresh only when the current module needs such a route.
+    private static function missingComposerRoute(array $index, array $refs): bool
     {
+        foreach ($refs as $ref) {
+            if (is_string($ref) && str_starts_with($ref, 'composer:') && isset($index[$ref])
+                && empty($index[$ref]['url'])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static function load(string $cacheFile, ?callable $fetch = null, int $ttl = 3600, array $requiredRefs = []): array
+    {
+        $fresh = static fn (array $index): bool => $index
+            && filemtime($cacheFile) >= time() - max(0, $ttl)
+            && !self::missingComposerRoute($index, $requiredRefs);
         $previous = self::cached($cacheFile);
-        if ($previous && filemtime($cacheFile) >= time() - max(0, $ttl)) {
+        if ($fresh($previous)) {
             return $previous;
         }
         // Never hold up a page waiting for another request to refresh.
@@ -124,7 +140,7 @@ final class Index
         try {
             $latest = self::cached($cacheFile);
             if ($latest) { $previous = $latest; }
-            if ($latest && filemtime($cacheFile) >= time() - max(0, $ttl)) {
+            if ($fresh($latest)) {
                 return $latest;
             }
             rewind($lock);
@@ -150,10 +166,13 @@ final class Index
                         if (is_file($temporary)) { @unlink($temporary); }
                     }
                 }
-                // Successful refresh does not need a failure cooldown.
-                rewind($lock);
-                ftruncate($lock, 0);
-                fflush($lock);
+                // If Atlas still supplies no route, keep the same retry cooldown
+                // as a network failure to avoid fetching on every page view.
+                if (!self::missingComposerRoute($index, $requiredRefs)) {
+                    rewind($lock);
+                    ftruncate($lock, 0);
+                    fflush($lock);
+                }
                 return $index;
             } catch (\Throwable) {
                 return $previous;
