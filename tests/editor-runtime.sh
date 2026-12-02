@@ -94,6 +94,11 @@ PY
   exit 1
 fi
 
+# Test the new editor only after the actual native package upgrade.
+cp "$ATLAS_FIXTURE" "$ATLAS_CACHE"
+ATLAS_EXPECT_ENHANCED=1 node tests/atlas-field-runtime.mjs
+cp "$ATLAS_FIXTURE" "$ATLAS_CACHE"
+
 # Exercise the optional menu configuration on the installed, upgraded package.
 mysql --protocol=TCP -h 127.0.0.1 -u joomla_test -N -B joomla_test -e "UPDATE ci_extensions SET enabled=1 WHERE type='plugin' AND folder='system' AND element='operaplus_masthead';"
 export CI_MENU_ID="$(mysql --protocol=TCP -h 127.0.0.1 -u joomla_test -N -B joomla_test -e "SELECT id FROM ci_menu WHERE client_id=0 AND home=1 LIMIT 1")"
