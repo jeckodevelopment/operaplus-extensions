@@ -5,5 +5,6 @@
   <description>PLG_FIELDS_OPERAPLUSATLAS_XML_DESCRIPTION</description>
   <namespace path="src">OperaPlus\Plugin\Fields\Atlas</namespace>
   <files><folder plugin="operaplusatlas">services</folder><folder>src</folder><folder>params</folder><folder>tmpl</folder></files>
+  <media destination="plg_fields_operaplusatlas" folder="media"><folder>js</folder><folder>css</folder></media>
   <languages><language tag="en-GB">language/en-GB/plg_fields_operaplusatlas.ini</language><language tag="en-GB">language/en-GB/plg_fields_operaplusatlas.sys.ini</language><language tag="it-IT">language/it-IT/plg_fields_operaplusatlas.ini</language><language tag="it-IT">language/it-IT/plg_fields_operaplusatlas.sys.ini</language></languages>
 </extension>
