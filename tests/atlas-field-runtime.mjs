@@ -60,8 +60,8 @@ try {
   await unified.waitFor({state:'visible',timeout:15000});
   assert.equal(await primary.evaluate(el=>el.closest('.control-group').classList.contains('op-atlas-native-hidden')),true);
   assert.equal(await unified.locator('li').count(),2);
-  const composerRow=unified.locator('li').filter({hasText:/CI composer/i});
-  const operaRow=unified.locator('li').filter({hasText:/CI opera/i});
+  const composerRow=unified.locator('li').filter({has:page.locator('.op-atlas-editor-label').filter({hasText:/^CI composer/i})});
+  const operaRow=unified.locator('li').filter({has:page.locator('.op-atlas-editor-label').filter({hasText:/^CI opera/i})});
   await composerRow.getByRole('button',{name:/Set as primary/}).click();
   assert.deepEqual(await values(primary),['composer:ci-composer']);
   await composerRow.getByRole('button',{name:/Clear primary/}).click();
@@ -91,7 +91,7 @@ try {
   if (enhanced) {
     await page.getByRole('tab',{name:'Fields',exact:true}).click();
     await unified.waitFor({state:'visible'});
-    assert.equal(await unified.locator('li').filter({hasText:/CI composer/i}).locator('button[aria-pressed="true"]').count(),1);
+    assert.equal(await unified.locator('li').filter({has:page.locator('.op-atlas-editor-label').filter({hasText:/^CI composer/i})}).locator('button[aria-pressed="true"]').count(),1);
   }
   // Simulate a catalogue refresh that removes a previously selected entity.
   const cache=process.env.ATLAS_CACHE;
@@ -123,6 +123,7 @@ try {
   await page.screenshot({path:'dist/editor-runtime/atlas-field-failure.png',fullPage:true}).catch(()=>{});
   console.error('Page URL:',page.url(),'Browser errors:',errors);
   console.error((await page.locator('body').innerText()).slice(0,2500));
-  console.error('Field details:',await page.locator('select[name*="atlas-"]').evaluateAll(nodes=>nodes.map(el=>({name:el.name,options:Array.from(el.options).map(o=>o.value).slice(0,15),choices:el.closest('joomla-field-fancy-select')?.choicesInstance?._store.choices.slice(0,10).map(o=>o.value)}))));
+  console.error('Field details:',await page.locator('select[name*="atlas-"]').evaluateAll(nodes=>nodes.map(el=>({name:el.name,wrapper:el.closest('joomla-field-fancy-select')?.outerHTML.slice(0,600),row:el.closest('.control-group')?.outerHTML.slice(0,500),options:Array.from(el.options).map(o=>o.value).slice(0,15),choices:el.closest('joomla-field-fancy-select')?.choicesInstance?._store.choices.slice(0,10).map(o=>o.value)}))));
+  console.error('Atlas editor assets:',await page.locator('script[src],link[href]').evaluateAll(nodes=>nodes.map(el=>el.src||el.href).filter(url=>url.includes('plg_fields_operaplusatlas'))));
   throw e;
 } finally {await browser.close();}
