@@ -3,7 +3,9 @@ namespace OperaPlus\Plugin\Fields\Atlas\Extension;
 
 defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Form\Form;
+use Joomla\CMS\Language\Text;
 use Joomla\Component\Fields\Administrator\Plugin\FieldsPlugin;
 use Joomla\Event\SubscriberInterface;
 use OperaPlus\Atlas\Index;
@@ -20,6 +22,34 @@ final class AtlasPlugin extends FieldsPlugin implements SubscriberInterface
         $node->setAttribute('layout', 'joomla.form.field.list-fancy-select');
         $node->setAttribute('filter', $multiple ? 'array' : 'string');
         $node->setAttribute('validate', 'options');
+
+        // Enhance only the conventional editable article pair; all other fields retain
+        // their native layout and the same server-side validation and persistence.
+        $app = Factory::getApplication();
+        if ($app->isClient('administrator') && $form->getName() === 'com_content.article'
+            && (($field->name === 'atlas-entities' && $multiple)
+                || ($field->name === 'atlas-primary' && !$multiple && !$field->required))) {
+            $marker = $multiple ? 'op-atlas-associations' : 'op-atlas-primary';
+            $node->setAttribute('class', trim($node->getAttribute('class') . ' ' . $marker));
+            if ($app->getDocument()->getType() === 'html') {
+                foreach (['SELECTED', 'PRIMARY', 'SET_PRIMARY', 'CLEAR_PRIMARY', 'REMOVE', 'HELP', 'UNAVAILABLE', 'LEGACY_PRIMARY'] as $key) {
+                    Text::script('PLG_FIELDS_OPERAPLUSATLAS_EDITOR_' . $key);
+                }
+                $assets = $app->getDocument()->getWebAssetManager();
+                $assets->registerAndUseScript(
+                    'plg_fields_operaplusatlas.editor',
+                    'plg_fields_operaplusatlas/editor.js',
+                    ['version' => 'auto'],
+                    ['defer' => true],
+                    ['core', 'webcomponent.field-fancy-select']
+                );
+                $assets->registerAndUseStyle(
+                    'plg_fields_operaplusatlas.editor',
+                    'plg_fields_operaplusatlas/editor.css',
+                    ['version' => 'auto']
+                );
+            }
+        }
         if (!$field->required) {
             $option = $node->ownerDocument->createElement('option');
             $option->setAttribute('value', '');
