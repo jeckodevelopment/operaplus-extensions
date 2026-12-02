@@ -33,6 +33,7 @@ try {
       const fancy=el.closest('joomla-field-fancy-select');
       if (!fancy?.choicesInstance) throw new Error('Fancy select not initialized');
       fancy.value=el.multiple?values:values[0];
+      el.dispatchEvent(new Event('change',{bubbles:true}));
     },values);
   };
   const values=async field=>field.evaluate(el=>Array.from(el.selectedOptions).map(o=>o.value).filter(Boolean));
@@ -53,7 +54,24 @@ try {
   await page.waitForLoadState('networkidle');
   await page.getByRole('tab',{name:'Fields',exact:true}).click();
   await choose(multiple,['opera:ci-opera','composer:ci-composer']);
-  await choose(primary,['composer:ci-composer']);
+  const unified=page.locator('.op-atlas-editor');
+  await unified.waitFor({state:'visible',timeout:15000});
+  assert.equal(await primary.evaluate(el=>el.closest('.control-group').classList.contains('op-atlas-native-hidden')),true);
+  assert.equal(await unified.locator('li').count(),2);
+  const composerRow=unified.locator('li').filter({hasText:/CI composer/i});
+  const operaRow=unified.locator('li').filter({hasText:/CI opera/i});
+  await composerRow.getByRole('button',{name:/Set as primary/}).click();
+  assert.deepEqual(await values(primary),['composer:ci-composer']);
+  await composerRow.getByRole('button',{name:/Clear primary/}).click();
+  assert.deepEqual(await values(primary),[]);
+  await operaRow.getByRole('button',{name:/Set as primary/}).click();
+  assert.deepEqual(await values(primary),['opera:ci-opera']);
+  await operaRow.getByRole('button',{name:/Remove association/}).click();
+  assert.deepEqual(await values(multiple),['composer:ci-composer']);
+  assert.deepEqual(await values(primary),[]);
+  await choose(multiple,['opera:ci-opera','composer:ci-composer']);
+  await composerRow.getByRole('button',{name:/Set as primary/}).click();
+  await unified.screenshot({path:'dist/editor-runtime/atlas-unified.png'});
   assert.deepEqual((await values(multiple)).sort(),['composer:ci-composer','opera:ci-opera']);
   assert.deepEqual(await values(primary),['composer:ci-composer']);
   await page.getByRole('tab',{name:'Content',exact:true}).click();
@@ -65,6 +83,9 @@ try {
   await multiple.waitFor({state:'attached'});
   assert.deepEqual((await values(multiple)).sort(),['composer:ci-composer','opera:ci-opera']);
   assert.deepEqual(await values(primary),['composer:ci-composer']);
+  await page.getByRole('tab',{name:'Fields',exact:true}).click();
+  await unified.waitFor({state:'visible'});
+  assert.equal(await composerRow.locator('button[aria-pressed="true"]').count(),1);
   // Simulate a catalogue refresh that removes a previously selected entity.
   const cache=process.env.ATLAS_CACHE;
   writeFileSync(cache,JSON.stringify({schema_version:1,source_revision:'b'.repeat(40),entities:[{type:'opera',id:'ci-opera',title:'CI opera',url:'https://opera.plus/atlas/opere/ci-opera/'}]}));
@@ -78,7 +99,17 @@ try {
   await multiple.waitFor({state:'attached'});
   assert.deepEqual((await values(multiple)).sort(),['composer:ci-composer','opera:ci-opera']);
   assert.deepEqual(await values(primary),['composer:ci-composer']);
-  console.log('Atlas field multiple/single selection, save, reload and unavailable reference preservation passed.');
+  // Block only the enhancement asset: the two original Fancy Select fields
+  // must still render and expose the persisted values.
+  await page.route('**/media/plg_fields_operaplusatlas/js/editor.js*',route=>route.abort());
+  await page.reload();
+  await page.getByRole('tab',{name:'Fields',exact:true}).click();
+  await primary.waitFor({state:'attached'});
+  assert.equal(await page.locator('.op-atlas-editor').count(),0);
+  assert.equal(await primary.evaluate(el=>el.closest('.control-group').classList.contains('op-atlas-native-hidden')),false);
+  assert.deepEqual((await values(multiple)).sort(),['composer:ci-composer','opera:ci-opera']);
+  assert.deepEqual(await values(primary),['composer:ci-composer']);
+  console.log('Atlas field unified controls, primary toggle and removal, native fallback, save, reload and unavailable reference preservation passed.');
 } catch(e) {
   await page.screenshot({path:'dist/editor-runtime/atlas-field-failure.png',fullPage:true}).catch(()=>{});
   console.error('Page URL:',page.url(),'Browser errors:',errors);
