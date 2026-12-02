@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.0 — development candidate
+
+- Unify Atlas editorial selection while retaining both native custom fields; production editor acceptance reported on 2 December 2026.
+- Use canonical composer URLs from Atlas; remove duplicate visible module credits and link images to their centralized Atlas attribution. Frontend acceptance pending.
+
 ## 2.2.2 — 2026-11-29
 
 - Use the localized Atlas integration index and reject remote image URLs, including legacy cached values. Preserve editorial associations and show concise image credits and adaptation notices.

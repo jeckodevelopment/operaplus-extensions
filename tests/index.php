@@ -62,4 +62,10 @@ foreach ([$portrait['url'], 'https://thumb.wikimedia.org/image.jpg', 'https://op
     $decoded = Index::decode(json_encode(['schema_version'=>1,'source_revision'=>str_repeat('a',40),'entities'=>[$candidate]], JSON_THROW_ON_ERROR));
     check(($decoded['opera:oa-w-1']['image'] !== null) === ($url === $portrait['url']), 'Thumbnail origin policy failed');
 }
+$composer = ['type'=>'composer','id'=>'oa-c-000041','title'=>'Giuseppe Verdi','url'=>'https://opera.plus/atlas/compositori/giuseppe-verdi/'];
+foreach ([$composer['url'], null, 'https://evil.example/atlas/compositori/giuseppe-verdi/'] as $url) {
+    $candidate = array_replace($composer, ['url'=>$url]);
+    $decoded = Index::decode(json_encode(['schema_version'=>1,'source_revision'=>str_repeat('a',40),'entities'=>[$candidate]], JSON_THROW_ON_ERROR));
+    check($decoded['composer:oa-c-000041']['url'] === ($url === $composer['url'] ? $url : null), 'Composer route policy failed');
+}
 echo "Atlas index tests passed\n";
