@@ -7,6 +7,10 @@ const browser = await chromium.launch({headless:true});
 mkdirSync('dist/visual', {recursive:true});
 try {
   const page = await browser.newPage({viewport:{width:1200,height:900}});
+  await page.route('https://opera.plus/atlas/assets/images/media/**', route => route.fulfill({
+    contentType:'image/svg+xml',
+    body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="120" viewBox="0 0 100 120"><circle cx="50" cy="36" r="23" fill="#816a5c"/><path d="M10 120V85Q50 45 90 85V120Z" fill="#816a5c"/></svg>'
+  }));
   await page.goto(pathToFileURL(resolve('dist/visual/boxes.html')).href);
   for (const width of [1200, 768, 375]) {
     await page.setViewportSize({width,height:900});
@@ -33,23 +37,18 @@ try {
       for (const kind of ['public-domain','cc0']) {
         const card=page.locator('[data-case="atlas-'+kind+'"]');
         assert.equal(await card.locator('img').count(),1);
-        assert.equal(await card.locator('.op-atlas-credit').count(),1);
+        assert.equal(await card.locator('.op-atlas-credit').count(),0);
         assert.equal(await card.locator('.op-atlas-link').count(),1);
       }
       for(const kind of ['portrait','no-link','share-alike','fallback','public-domain','cc0']){
         const card=page.locator('[data-case="atlas-'+kind+'"]');
-        const details=card.locator('details.op-atlas-credit');
-        assert.equal(await details.count(),1);
-        assert.equal(await details.evaluate(el=>el.open),false);
-        assert.equal(await details.locator('.op-atlas-credit-content').first().isVisible(),false);
-        await details.locator('summary').focus();
-        await page.keyboard.press('Enter');
-        assert.equal(await details.evaluate(el=>el.open),true);
-        assert.equal(await details.locator('a[href*="creativecommons.org"]').count(),1);
-        assert.equal(await details.locator('a[href*="commons.wikimedia.org"]').count(),1);
-        assert.ok((await details.innerText()).includes('Autore fixture'));
-        await page.keyboard.press('Enter');
-        assert.equal(await details.evaluate(el=>el.open),false);
+        assert.equal(await card.locator('.op-atlas-credit').count(),0);
+        const credit=card.locator('.op-atlas-image a');
+        assert.equal(await credit.count(),1);
+        assert.equal(await credit.getAttribute('href'),'https://opera.plus/atlas/credits.html#module-image-'+'a'.repeat(64)+'.webp');
+        assert.match(await credit.getAttribute('aria-label'),/Crediti immagine/);
+        await credit.focus();
+        assert.equal(await credit.evaluate(el=>document.activeElement===el),true);
       }
       const buttons=await page.locator('.op-cta__button,.op-atlas-link').evaluateAll(nodes=>nodes.map(a=>({text:a.textContent.trim(),color:getComputedStyle(a).color,background:getComputedStyle(a).backgroundColor,fill:getComputedStyle(a).webkitTextFillColor,height:a.getBoundingClientRect().height,font:parseFloat(getComputedStyle(a).fontSize),dark:!!a.closest('.op-cta--dark')})));
       for(const b of buttons){assert.ok(b.text && b.height>=44 && b.font===14, 'Button label/size regression');assert.equal(b.color,b.dark?'rgb(99, 43, 58)':'rgb(255, 255, 255)');assert.notEqual(b.color,b.background);assert.equal(b.fill,b.color);}
