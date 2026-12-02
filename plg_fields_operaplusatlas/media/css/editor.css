@@ -1,0 +1,6 @@
+/* Scoped to the successfully enhanced pair; native form inputs stay enabled. */
+.op-atlas-native-hidden { display: none !important; }
+.op-atlas-editor .op-atlas-editor-label { min-width: 0; overflow-wrap: anywhere; }
+.op-atlas-editor .op-atlas-star { min-width: 2.5rem; font-size: 1.15rem; }
+.op-atlas-editor .op-atlas-star[aria-pressed="true"] { color: var(--body-color, currentColor); background: var(--secondary-bg, transparent); }
+.op-atlas-editor .list-group[hidden] { display: none !important; }
