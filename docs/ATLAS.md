@@ -15,7 +15,7 @@ Fixed HTTPS endpoint `https://opera.plus/atlas/entities-local.json`, 5-second HT
 CI produces preview ZIPs for all five extensions and a cumulative package. Native installation, reinstallation, removal, web upload and TinyMCE tests are automated. The Atlas field runtime test uses a deterministic local index and checks multiple/single selection, actual Joomla article save/reload and retention of references removed from the index. The first stable release includes a public feed verification gate.
 
 ## Image credits
-The module no longer duplicates the visible credit disclosure. The image links directly to the exact localized image entry on the centralized Atlas credits page, with accessible link text. The same rule applies to fallback images; the index still validates author, source, license and credit metadata. Deploy the companion Atlas credits section before production installation.
+The module displays plain, non-clickable images without credit disclosures or credit links. Attribution remains on Atlas; the index still validates author, source, license and credit metadata. The sole navigational CTA is the validated entity URL.
 
 The release-candidate CI exercises the actual guest frontend after upgrading the 0.3.3 installation, including associated primary, all entities, unassociated primary, field/article access, unpublished and scheduled articles, unrelated pages, manual mode and empty states. Template chrome and sidebar collapse remain template requirements.
 
