@@ -1,9 +1,9 @@
 # Changelog
 
-## 2.3.0 — development candidate
+## 2.3.0 — 2026-12-02
 
 - Unify Atlas editorial selection while retaining both native custom fields; production editor acceptance reported on 2 December 2026.
-- Use canonical composer URLs from Atlas; remove duplicate module credits and keep images non-clickable; attribution remains on Atlas. Frontend acceptance pending.
+- Use canonical composer URLs from Atlas; remove duplicate module credits and keep images non-clickable; attribution remains on Atlas. Frontend acceptance confirmed on 2 December 2026. Refresh legacy cached composer routes early, retaining safe retry and last-known-good behavior.
 
 ## 2.2.2 — 2026-11-29
 
