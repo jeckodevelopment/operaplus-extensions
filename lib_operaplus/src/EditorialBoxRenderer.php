@@ -55,7 +55,7 @@ final class Renderer
     }
 
     // Reconstruct only the approved editorial formatting. No author-defined
-    // styles, events, media, embedded content or executable URL schemes.
+    // styles, events, embedded content or executable URL schemes.
     public static function sanitize(string $html): string
     {
         $doc = new \DOMDocument('1.0', 'UTF-8');
@@ -64,6 +64,31 @@ final class Renderer
         }
         $body = $doc->getElementsByTagName('body')->item(0);
         return $body ? self::children($body) : '';
+    }
+
+    // Only site-local raster images from Joomla's images directory. Native
+    // media-picker fragments carry metadata, not part of the HTTP resource.
+    private static function image(\DOMElement $node): string
+    {
+        $src = trim($node->getAttribute('src'));
+        $src = explode('#joomlaImage://', $src, 2)[0];
+        $decoded = rawurldecode($src);
+        if ($src === '' || preg_match('~[\x00-\x20\x7f\\\\:?#]~', $src)
+            || preg_match('~[\x00-\x1f\x7f\\\\:?#%]~', $decoded)
+            || preg_match('~%(?:2f|5c)~i', $src)
+            || str_contains($decoded, '//')
+            || preg_match('~(?:^|/)\.{1,2}(?:/|$)~', $decoded)
+            || !preg_match('~^(?:/(?:[^/]+/)*)?images/[^/].*\.(?:jpe?g|png|gif|webp|avif|bmp)$~iD', $decoded)) {
+            return '';
+        }
+        $out = '<img src="' . self::esc($src) . '" alt="' . self::esc($node->getAttribute('alt')) . '"';
+        foreach (['width','height'] as $name) {
+            $value = $node->getAttribute($name);
+            if (preg_match('/^[1-9][0-9]{0,4}$/D', $value)) {
+                $out .= ' ' . $name . '="' . $value . '"';
+            }
+        }
+        return $out . ' loading="lazy" decoding="async">';
     }
 
     private static function children(\DOMNode $parent): string
@@ -81,6 +106,10 @@ final class Renderer
             if (in_array($tag, ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'template', 'form'], true)) {
                 continue;
             }
+            if ($tag === 'img') {
+                $out .= self::image($node);
+                continue;
+            }
             $inner = self::children($node);
             if ($tag === 'br') {
                 $out .= '<br>';
@@ -95,7 +124,7 @@ final class Renderer
                 } else {
                     $out .= $inner;
                 }
-            } elseif (in_array($tag, ['p','strong','b','em','i','u','s','ul','ol','li','blockquote','sup','sub','h3','h4','h5','h6'], true)) {
+            } elseif (in_array($tag, ['p','strong','b','em','i','u','s','ul','ol','li','blockquote','sup','sub','h3','h4','h5','h6','figure','figcaption'], true)) {
                 $out .= '<' . $tag . '>' . $inner . '</' . $tag . '>';
             } else {
                 $out .= $inner;
@@ -116,7 +145,7 @@ final class Renderer
             return '';
         }
         $body = self::sanitize($row['body']);
-        if (trim(html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5, 'UTF-8')) === '') {
+        if (trim(html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5, 'UTF-8')) === '' && !str_contains($body, '<img ')) {
             return '';
         }
         $title = self::esc(trim($row['title']));

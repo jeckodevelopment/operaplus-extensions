@@ -29,4 +29,14 @@ check(Renderer::box(array_replace($row,['type'=>'unknown']), []) === '', 'unknow
 check(Renderer::box(array_replace($row,['body'=>'<p> </p>']), []) === '', 'empty body');
 check(Renderer::stripReferences('Before ' . strip_tags($token) . ' after') === 'Before  after', 'plain preview/index token removal');
 check(Renderer::stripReferences('<p>Before</p>' . $token . '<p>After</p>') === '<p>Before</p><p>After</p>', 'preview block removal');
+$image = '<figure style="width:3000px"><img src="images/photo.webp#joomlaImage://local-images/photo.webp?width=2400&amp;height=1600" alt="A &amp; B" width="2400" height="1600" style="width:3000px" onerror="bad()" srcset="//bad.example/a.jpg"><figcaption>Caption</figcaption></figure>';
+$clean = Renderer::sanitize($image);
+check(str_contains($clean, '<figure><img src="images/photo.webp" alt="A &amp; B" width="2400" height="1600" loading="lazy" decoding="async"><figcaption>Caption</figcaption></figure>'), 'native image and caption');
+check(!str_contains($clean, 'style=') && !str_contains($clean, 'onerror') && !str_contains($clean, 'srcset'), 'image unsafe attributes removed');
+foreach (['javascript:alert(1)','data:image/png;base64,abc','//evil.example/x.jpg','https://evil.example/x.jpg','images/../x.jpg','images/%2e%2e/x.jpg','images%2fx.jpg','images/a.svg','images/a.php','images/a.jpg?x=1','images/%252e%252e/a.jpg'] as $src) {
+    check(!str_contains(Renderer::sanitize('<img src="' . $src . '">'), '<img'), 'unsafe image ' . $src);
+}
+check(str_contains(Renderer::sanitize('<img src="/subsite/images/a%20b.jpg" width="100%" height="-10">'), 'src="/subsite/images/a%20b.jpg" alt="" loading'), 'safe subsite URL, invalid sizes omitted');
+check(str_contains(Renderer::box(array_replace($row,['body'=>'<img src="images/photo.png">']), []), '<img '), 'image-only box');
+check(Renderer::box(array_replace($row,['body'=>'<img src="data:image/png;base64,abc">']), []) === '', 'invalid image-only box');
 echo "Editorial box renderer OK\n";

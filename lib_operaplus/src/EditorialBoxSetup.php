@@ -95,10 +95,17 @@ final class Setup
         foreach (['detail'=>'Approfondimento','opinion'=>'Opinione','note'=>'Nota della redazione','context'=>'Contesto'] as $value=>$name) {
             $options[] = ['name'=>$name,'value'=>$value];
         }
+        // Use the native media picker; hide other installed editor buttons.
+        $hiddenButtons = $db->setQuery($db->getQuery(true)->select($db->quoteName('element'))
+            ->from($db->quoteName('#__extensions'))
+            ->where($db->quoteName('type') . ' = ' . $db->quote('plugin'))
+            ->where($db->quoteName('folder') . ' = ' . $db->quote('editors-xtd'))
+            ->where($db->quoteName('element') . ' <> ' . $db->quote('image')))->loadColumn();
+        $mediaParams = ['buttons'=>1,'hide'=>array_values($hiddenButtons)];
         $children = [
             'type'=>['Tipologia','list',['multiple'=>0,'options'=>$options],true],
             'title'=>['Titolo','text',[],true],
-            'body'=>['Testo','editor',['buttons'=>0],true],
+            'body'=>['Testo','editor',$mediaParams,true],
             'signature'=>['Firma','text',[],false],
             'id'=>['Identificativo automatico','text',[],false],
         ];
@@ -107,6 +114,22 @@ final class Setup
             $subfields[] = ['customfield'=>$ensure('operaplus-box-' . $key,$label,$type,$params,$required,true),'render_values'=>0];
         }
         $parent = $ensure('operaplus-editorial-boxes','Box editoriali','subform',['repeat'=>1,'max_rows'=>20,'options'=>$subfields],false,false);
+        // Migrate only the original disabled-button setting, preserving IDs,
+        // values, ACL, filters and every unrelated field parameter.
+        $bodyId = (int) $subfields[2]['customfield'];
+        $stored = $db->setQuery($db->getQuery(true)->select($db->quoteName('fieldparams'))
+            ->from($db->quoteName('#__fields'))->where($db->quoteName('id') . ' = ' . $bodyId))->loadResult();
+        $bodyParams = new Registry((string) $stored);
+        if (in_array($bodyParams->get('buttons'), [0, '0', false], true)) {
+            $bodyParams->set('buttons', 1);
+            $bodyParams->set('hide', array_values(array_unique(array_merge(
+                (array) $bodyParams->get('hide', []), $hiddenButtons
+            ))));
+            $db->setQuery($db->getQuery(true)->update($db->quoteName('#__fields'))
+                ->set($db->quoteName('fieldparams') . ' = ' . $db->quote($bodyParams->toString()))
+                ->where($db->quoteName('id') . ' = ' . $bodyId))->execute();
+            FieldsHelper::clearFieldsCache();
+        }
         if ($syncScope && $rootId > 0) {
             // Change only the native category association table. Do not re-save
             // field definitions, reset ACL, or touch #__fields_values.

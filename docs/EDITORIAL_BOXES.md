@@ -7,7 +7,7 @@ Status: Editorial Box 1.0.0 accepted in production on 2026-11-28 with Extensions
 - Native article custom-field group “Box editoriali”, assigned to Magazine categories only; repeatable Joomla subform, native editor, four types (Approfondimento, Opinione, Nota della redazione, Contesto), title, body, optional signature, stable 128-bit random ID.
 - Editor button inserts a standalone paragraph containing a reference to a selected row, including unsaved rows. No independent article save, no AJAX write and no new database tables. Reordering does not alter the reference.
 - Content plugin renders only the current article's authorised fields; removes orphaned and duplicate placements. No list/card/OG output or frontend JS. Shared template CSS provides right float and single-column narrow layout.
-- Native ACL, workflow and text filters must remain effective. Output uses semantic aside, escaped text and allowlisted editorial HTML. Formatting does not include embedded media, arbitrary CSS or scripts.
+- Native ACL, workflow and text filters must remain effective. Output uses semantic aside, escaped text and allowlisted editorial HTML. The image enhancement permits site-local raster images with optional captions inside the body, but not remote images, video, SVG, arbitrary CSS, scripts or other embeds.
 - Install/upgrade must be idempotent; preserve category assignments and existing values. Native field setup, editor bridge, content plugin and package integration are implemented. Native web installer, unsaved row insertion, article save/reload and guest rendering passed in CI. Editorial polish adds an editor-only label, preview/index token cleanup and explicit article access gating; see the accompanying browser checks.
 
 ## Acceptance
@@ -34,6 +34,10 @@ Esiti comunicati dal referente redazionale sul sito in produzione con Extensions
 | BOX-T07 | 10/10 | HTML consentito, sanitizzazione, URL, assenza JS, CSS selettivo, gallerie, modelli, WebP, Atlas, prestazioni |
 
 Release di riferimento: [Extensions 2.2.1](https://github.com/jeckodevelopment/operaplus-extensions/releases/tag/v2.2.1), [Template 2.2.0](https://github.com/jeckodevelopment/tpl_operaplus/releases/tag/v2.2.0). [Pipeline di pubblicazione Extensions](https://github.com/jeckodevelopment/operaplus-extensions/actions/runs/46196673499) superata. I risultati manuali sono dichiarati dal referente, non misure indipendenti; nessun valore numerico di performance comunicato. Chiusura funzionale 1.0.0; eventuali evoluzioni restano fuori ambito.
+
+## Inline images (enhancement)
+
+Use the native Media button in the box editor to upload/select local Joomla images, add alt text and optional captions. The managed field upgrade enables the media button on previously disabled box editors without recreating fields or altering stored values or ACL. Other installed editor buttons are hidden at provisioning. The renderer only accepts raster image URLs under the local images directory, removes unsafe attributes and respects native Joomla filters. The companion template constrains images to the box content width and preserves aspect ratio on narrow screens. No custom upload endpoint is introduced.
 
 ## Future scope
 
