@@ -36,7 +36,11 @@ try {
   const body=sub.locator('textarea[name$="[field'+fields.body+']"]').first();
   const bodyId=await body.getAttribute('id');
   await page.waitForFunction(id=>tinymce.get(id)?.initialized,bodyId);
-  await page.evaluate(id=>{const e=tinymce.get(id);e.setContent('<p><strong>CI box formatted body</strong></p>');e.save();},bodyId);
+  await page.evaluate(id=>tinymce.get(id).getContainer().setAttribute('data-ci-box-body','1'),bodyId);
+  await page.locator('[data-ci-box-body]').getByRole('button',{name:'CMS Content',exact:true}).click();
+  await page.getByRole('menuitem',{name:'Media',exact:true}).waitFor();
+  await page.keyboard.press('Escape');
+  await page.evaluate(id=>{const e=tinymce.get(id);e.setContent('<p><strong>CI box formatted body</strong></p><figure><img src="images/ci-box.png" alt="CI photo" width="2400" height="1600"><figcaption>CI image caption</figcaption></figure>');e.save();},bodyId);
   await selector('signature').first().fill('CI signature');
   await page.getByRole('tab',{name:'Content',exact:true}).click();
   await page.evaluate(()=>{
@@ -82,6 +86,9 @@ try {
   assert.equal(await box.count(),1);
   assert.equal(await box.locator('h3').innerText(),'CI Box Title');
   assert.equal(await box.locator('strong').innerText(),'CI box formatted body');
+  assert.equal(await box.locator('img').getAttribute('alt'),'CI photo');
+  assert.match(await box.locator('img').getAttribute('src'),/images\/ci-box\.png/);
+  assert.equal(await box.locator('figcaption').innerText(),'CI image caption');
   assert.ok(!(await guest.locator('body').innerText()).includes('{operabox:'));
   // Native Joomla blog teaser must not disclose a box or a technical marker.
   await guest.goto(base+'/index.php?option=com_content&view=category&layout=blog&id='+process.env.CI_MAGAZINE_CATEGORY);
