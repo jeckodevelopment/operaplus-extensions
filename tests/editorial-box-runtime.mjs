@@ -3,6 +3,7 @@ import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
 
 const base = 'http://127.0.0.1:8080';
+execFileSync('php',['-r','$i=imagecreatetruecolor(2400,1600);imagepng($i,$argv[1]);',process.env.JOOMLA_ROOT+'/images/ci-box.png']);
 const db = sql => execFileSync('mysql',['--protocol=TCP','-h','127.0.0.1','-u','joomla_test','-N','-B','joomla_test','-e',sql], {encoding:'utf8'}).trim();
 const fields = Object.fromEntries(db("SELECT SUBSTRING(name,15),id FROM ci_fields WHERE name LIKE 'operaplus-box-%'").split('\n').map(row=>row.split('\t')));
 const browser = await chromium.launch();
@@ -89,6 +90,8 @@ try {
   assert.equal(await box.locator('img').getAttribute('alt'),'CI photo');
   assert.match(await box.locator('img').getAttribute('src'),/images\/ci-box\.png/);
   assert.equal(await box.locator('figcaption').innerText(),'CI image caption');
+  await box.locator('img').evaluate(img=>img.decode());
+  assert.equal(await box.locator('img').evaluate(img=>img.naturalWidth),2400);
   assert.ok(!(await guest.locator('body').innerText()).includes('{operabox:'));
   // Native Joomla blog teaser must not disclose a box or a technical marker.
   await guest.goto(base+'/index.php?option=com_content&view=category&layout=blog&id='+process.env.CI_MAGAZINE_CATEGORY);
