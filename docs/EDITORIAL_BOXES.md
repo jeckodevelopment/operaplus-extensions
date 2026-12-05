@@ -35,9 +35,9 @@ Esiti comunicati dal referente redazionale sul sito in produzione con Extensions
 
 Release di riferimento: [Extensions 2.2.1](https://github.com/jeckodevelopment/operaplus-extensions/releases/tag/v2.2.1), [Template 2.2.0](https://github.com/jeckodevelopment/tpl_operaplus/releases/tag/v2.2.0). [Pipeline di pubblicazione Extensions](https://github.com/jeckodevelopment/operaplus-extensions/actions/runs/46196673499) superata. I risultati manuali sono dichiarati dal referente, non misure indipendenti; nessun valore numerico di performance comunicato. Chiusura funzionale 1.0.0; eventuali evoluzioni restano fuori ambito.
 
-## Inline images (enhancement)
+## Inline images (Extensions 2.4.0 and Template 2.4.0)
 
-Use the native Media button in the box editor to upload/select local Joomla images, add alt text and optional captions. The managed field upgrade enables the media button on previously disabled box editors without recreating fields or altering stored values or ACL. Other installed editor buttons are hidden at provisioning. The renderer only accepts raster image URLs under the local images directory, removes unsafe attributes and respects native Joomla filters. The companion template constrains images to the box content width and preserves aspect ratio on narrow screens. No custom upload endpoint is introduced.
+User acceptance of the coordinated preview packages was reported on 5 December 2026. Use the native Media button in the box editor to upload/select local Joomla images, add alt text and optional captions. The managed field upgrade enables the media button on previously disabled box editors without recreating fields or altering stored values or ACL. Other installed editor buttons are hidden at provisioning. The renderer only accepts raster image URLs under the local images directory, removes unsafe attributes and respects native Joomla filters. The companion template constrains images to the box content width and preserves aspect ratio on narrow screens. No custom upload endpoint is introduced.
 
 ## Future scope
 
