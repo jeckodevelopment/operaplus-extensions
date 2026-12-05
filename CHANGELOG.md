@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.0 — 2026-12-05
+
+- Editorial Box: native Joomla media picker, inline local raster images, alt text and optional captions; safe HTML and URL validation. Existing field IDs, ACL and values preserved. Responsive presentation in Template 2.4.0. User acceptance reported on 5 December 2026 (Extensions #45, Template #157).
+
 ## 2.3.0 — 2026-12-02
 
 - Unify Atlas editorial selection while retaining both native custom fields; production editor acceptance reported on 2 December 2026.
