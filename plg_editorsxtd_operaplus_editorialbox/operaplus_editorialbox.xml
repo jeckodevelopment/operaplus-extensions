@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <extension type="plugin" group="editors-xtd" method="upgrade">
-  <name>PLG_OPEBOX_NAME</name><version>2.3.0</version>
-  <creationDate>2026-12-02</creationDate><author>Jecko Development</author><license>GNU General Public License version 2 or later</license>
+  <name>PLG_OPEBOX_NAME</name><version>2.4.0</version>
+  <creationDate>2026-12-05</creationDate><author>Jecko Development</author><license>GNU General Public License version 2 or later</license>
   <description>PLG_OPEBOX_DESCRIPTION</description>
   <namespace path="src">OperaPlus\Plugin\EditorsXtd\EditorialBox</namespace>
   <files><folder plugin="operaplus_editorialbox">services</folder><folder>src</folder></files>
