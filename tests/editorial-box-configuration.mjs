@@ -47,8 +47,13 @@ try {
   if (process.argv.includes('--verify-values')) {
     const before=values(), beforeIds=ids();
     assert.ok(before.includes('CI Box Title'));
+    const bodyField=()=>JSON.parse(db("SELECT fieldparams FROM ci_fields WHERE name='operaplus-box-body'"));
+    db("UPDATE ci_fields SET fieldparams=JSON_SET(fieldparams,'$.buttons',0,'$.height','420') WHERE name='operaplus-box-body'");
     await configure(oldId);
     assert.deepEqual(scope(),[oldId]);
+    assert.equal(Number(bodyField().buttons),1);
+    assert.equal(bodyField().height,'420');
+    assert.ok(!bodyField().hide.includes('image'));
     assert.equal(values(),before);
     assert.equal(ids(),beforeIds);
     await configure(actualId());
