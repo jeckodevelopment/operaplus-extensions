@@ -11,6 +11,10 @@ check(Config::safeUrl('https://opera.plus/atlas/') !== '', 'HTTPS link rejected'
 check(Config::safeUrl('images/portrait.jpg', true) !== '', 'Local image rejected');
 check(Config::safeUrl('images/../test.jpg', true) === '', 'Traversal accepted');
 check(Config::safeUrl('administrator/index.php', true) === '', 'Unexpected local image accepted');
+foreach (['images/%2e%2e/test.jpg','images/.%2e/test.jpg','images/%252e%252e/test.jpg','images/a%2fb.jpg','images/a%5cb.jpg','images/a%00b.jpg'] as $url) {
+    check(Config::safeUrl($url, true) === '', 'Unsafe encoded image path accepted');
+}
+check(Config::safeUrl('images/a%20b.jpg', true) !== '', 'Encoded space rejected');
 foreach (['light','dark','horizontal','atlas'] as $variant) {
     check(Config::from(['variant'=>$variant])['variant'] === $variant, 'Variant rejected');
 }

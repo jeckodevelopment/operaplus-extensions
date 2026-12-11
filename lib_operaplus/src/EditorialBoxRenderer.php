@@ -91,6 +91,25 @@ final class Renderer
         return $out . ' loading="lazy" decoding="async">';
     }
 
+    private static function safeLink(string $href): bool
+    {
+        if ($href === '' || preg_match('/[\x00-\x20\x7f\\\\]/', $href) || str_starts_with($href, '//')) {
+            return false;
+        }
+        $parts = parse_url($href);
+        if (!is_array($parts) || isset($parts['user']) || isset($parts['pass'])) {
+            return false;
+        }
+        if (!isset($parts['scheme'])) {
+            return !isset($parts['host']) && !preg_match('~^[^/?#]*:~', $href);
+        }
+        $scheme = strtolower($parts['scheme']);
+        if ($scheme === 'mailto') {
+            return !empty($parts['path']) && !isset($parts['host']);
+        }
+        return in_array($scheme, ['http', 'https'], true) && !empty($parts['host']);
+    }
+
     private static function children(\DOMNode $parent): string
     {
         $out = '';
@@ -116,10 +135,7 @@ final class Renderer
             } elseif ($tag === 'a') {
                 $href = trim($node->getAttribute('href'));
                 // Reject control characters, backslashes and protocol-relative URLs.
-                if ($href !== '' && !preg_match('/[\x00-\x20\x7f\\\\]/', $href)
-                    && !str_starts_with($href, '//')
-                    && (preg_match('~^(?:https?://|mailto:|/|#|\?|\.{1,2}/)~i', $href)
-                        || !preg_match('~^[^/?#]*:~', $href))) {
+                if (self::safeLink($href)) {
                     $out .= '<a href="' . self::esc($href) . '">' . $inner . '</a>';
                 } else {
                     $out .= $inner;
