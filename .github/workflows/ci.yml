@@ -29,6 +29,7 @@ jobs:
           php tests/image-optimizer.php
           php tests/gallery-store.php
           php tests/gallery-upload-limit.php
+          php tests/gallery-errors.php
           php tests/gallery-renderer.php
           php tests/editorial-box-renderer.php
           php tests/editorial-box-fields.php

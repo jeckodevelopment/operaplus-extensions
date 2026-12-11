@@ -36,7 +36,7 @@ return new class implements InstallerScriptInterface {
                     }
                 }
             } catch (\Throwable $setupError) {
-                Log::add('Opera+ Editorial Box setup: ' . $setupError->getMessage(), Log::ERROR, 'jerror');
+                Log::add('Opera+ Editorial Box setup failed [OP-SETUP-01]. Check field configuration and database availability.', Log::ERROR, 'jerror');
                 $app = \Joomla\CMS\Factory::getApplication();
                 if ($app->isClient('administrator')) {
                     $app->enqueueMessage('Opera+ Editorial Box: field setup incomplete; review the Joomla error log and save the configuration plugin to retry.', 'warning');
