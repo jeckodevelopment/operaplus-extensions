@@ -60,8 +60,8 @@ final class Store
         if (is_link($file) || !is_file($file) || filesize($file) > 524288) {
             throw new \RuntimeException('Gallery metadata unavailable');
         }
-        $raw = file_get_contents($file);
-        if ($raw === false) {
+        $raw = file_get_contents($file, false, null, 0, 524289);
+        if ($raw === false || strlen($raw) > 524288) {
             throw new \RuntimeException('Cannot read gallery');
         }
         $doc = json_decode($raw, true, 16, JSON_THROW_ON_ERROR);

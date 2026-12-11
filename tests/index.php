@@ -13,7 +13,7 @@ check(isset($index['opera:oa-w-1']), 'Valid entity missing');
 check(count(Index::resolve($index, ['opera:missing','opera:oa-w-1'])) === 1, 'Resolution failed');
 check(Index::resolve($index, ['opera:missing']) === [], 'Missing reference must hide');
 check(!Index::validReference('opera:../test'), 'Unsafe identifier accepted');
-foreach (['https://evil.example/atlas/test','https://opera.plus@evil.example/atlas/test','javascript:alert(1)'] as $url) {
+foreach (['https://evil.example/atlas/test','https://opera.plus@evil.example/atlas/test','javascript:alert(1)', 'https://opera.plus/atlas/../private/', 'https://opera.plus/atlas/%2e%2e/private/', 'https://opera.plus/atlas/a%2fb/', 'https://opera.plus/atlas/a%252fb/', 'https://opera.plus/atlas/a?token=example', 'https://opera.plus/atlas/a#fragment'] as $url) {
     $bad = $entity;
     $bad['url'] = $url;
     $decoded = Index::decode(json_encode(['schema_version'=>1,'source_revision'=>str_repeat('a',40),'entities'=>[$bad]], JSON_THROW_ON_ERROR));
@@ -44,6 +44,17 @@ try {
     check($calls === 0, 'Concurrent refresh should not fetch');
     flock($lock, LOCK_UN);
     fclose($lock);
+    unlink($file . '.lock');
+    $sentinel = $dir . '/sentinel.txt';
+    file_put_contents($sentinel, 'unchanged');
+    try {
+        check(symlink($sentinel, $file . '.lock'), 'Symlink fixture setup');
+        check(Index::load($file, function () use (&$calls, $raw) { $calls++; return $raw; }) === $index, 'Unsafe lock lost cached content');
+        check($calls === 0 && file_get_contents($sentinel) === 'unchanged', 'Redirected lock used');
+    } finally {
+        if (is_link($file . '.lock')) { unlink($file . '.lock'); }
+        unlink($sentinel);
+    }
 } finally {
     if (is_file($file)) { unlink($file); }
     if (is_file($file . '.lock')) { unlink($file . '.lock'); }
