@@ -56,7 +56,13 @@ final class SitemapPlugin extends CMSPlugin implements SubscriberInterface
                 }
             }
         } catch (\Throwable $e) {
-            Log::add('Opera+ Sitemap generation failed: ' . $e->getMessage(), Log::ERROR, 'jerror');
+            $reason = $e instanceof \LengthException ? 'candidate-or-xml-limit'
+                : ($e instanceof \InvalidArgumentException ? 'configuration' : 'generation');
+            try {
+                Log::add('Opera+ Sitemap failed [OP-SITEMAP-01]: ' . $reason, Log::ERROR, 'jerror');
+            } catch (\Throwable) {
+                // Logging failure must not replace the safe XML error response.
+            }
             $status = 503;
             $body = '';
         }

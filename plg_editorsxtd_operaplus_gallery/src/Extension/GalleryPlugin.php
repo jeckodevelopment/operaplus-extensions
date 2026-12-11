@@ -184,8 +184,8 @@ final class GalleryPlugin extends CMSPlugin implements SubscriberInterface
             return $store->add($article, $gallery, $bytes, $ext, max(50, min(100, (int) $this->params->get('quality', 85))), true);
         } catch (\Throwable $e) {
             // Only return known reason codes; filesystem paths and traces stay private.
-            if (preg_match('/^(?:Image|Thumbnail) conversion failed: ([a-z-]+)$/D', $e->getMessage(), $matches)) {
-                throw new \RuntimeException(Text::_('PLG_OPGALLERY_CONVERSION') . ' (' . $matches[1] . ')');
+            if (($reason = \OperaPlus\Gallery\Errors::conversionReason($e->getMessage())) !== null) {
+                throw new \RuntimeException(Text::_('PLG_OPGALLERY_CONVERSION') . ' (' . $reason . ')');
             }
             throw new \RuntimeException(Text::_('PLG_OPGALLERY_ERROR'));
         }
@@ -200,7 +200,16 @@ final class GalleryPlugin extends CMSPlugin implements SubscriberInterface
         }
         $post = $input->post;
         $article = $post->getInt('article');
-        $this->assertArticle($article);
+        require_once JPATH_LIBRARIES . '/operaplus/src/GalleryErrors.php';
+        try {
+            $this->assertArticle($article);
+        } catch (\Throwable $e) {
+            if ($e instanceof \RuntimeException && $e->getCode() === 403
+                && $e->getMessage() === Text::_('PLG_OPGALLERY_DENIED')) {
+                throw new \RuntimeException(Text::_('PLG_OPGALLERY_DENIED'), 403);
+            }
+            throw new \RuntimeException(Text::_('PLG_OPGALLERY_ERROR'));
+        }
         $action = $post->getCmd('action');
         $gallery = $post->getString('gallery');
         try { $store = $this->store(); } catch (\Throwable $e) { throw new \RuntimeException(Text::_('PLG_OPGALLERY_ERROR')); }
@@ -263,7 +272,7 @@ final class GalleryPlugin extends CMSPlugin implements SubscriberInterface
         } catch (\Throwable $e) {
             $message = $e->getMessage();
             if (in_array($message, [Text::_('PLG_OPGALLERY_INVALID_UPLOAD'), Text::_('PLG_OPGALLERY_MEDIA_POLICY'),
-                Text::_('PLG_OPGALLERY_EMPTY'), Text::_('PLG_OPGALLERY_DENIED'), Text::_('PLG_OPGALLERY_LIMIT'), Text::_('PLG_OPGALLERY_TOOLARGE')], true) || str_starts_with($message, Text::_('PLG_OPGALLERY_MEDIA_POLICY') . ' (') || str_starts_with($message, Text::_('PLG_OPGALLERY_CONVERSION') . ' (')) {
+                Text::_('PLG_OPGALLERY_EMPTY'), Text::_('PLG_OPGALLERY_DENIED'), Text::_('PLG_OPGALLERY_LIMIT'), Text::_('PLG_OPGALLERY_TOOLARGE')], true) || \OperaPlus\Gallery\Errors::allowedDetail($message, Text::_('PLG_OPGALLERY_MEDIA_POLICY'), Text::_('PLG_OPGALLERY_CONVERSION'))) {
                 throw new \RuntimeException($message);
             }
             throw new \RuntimeException(Text::_('PLG_OPGALLERY_ERROR'));

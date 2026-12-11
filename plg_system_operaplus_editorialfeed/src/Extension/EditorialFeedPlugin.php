@@ -62,7 +62,7 @@ final class EditorialFeedPlugin extends CMSPlugin implements SubscriberInterface
             }
             $app->enqueueMessage(Text::_($id ? 'PLG_SYSTEM_OPEDITORIALFEED_SETUP_OK' : 'PLG_SYSTEM_OPEDITORIALFEED_SETUP_AUTO_OK'), 'message');
         } catch (\Throwable $e) {
-            Log::add('Opera+ Editorial Box setup: ' . $e->getMessage(), Log::ERROR, 'jerror');
+            Log::add('Opera+ Editorial Box configuration failed [OP-SETUP-02]. Check field configuration and database availability.', Log::ERROR, 'jerror');
             $app->enqueueMessage(Text::_('PLG_SYSTEM_OPEDITORIALFEED_SETUP_ERROR'), 'error');
         }
     }
