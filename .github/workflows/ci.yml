@@ -11,8 +11,10 @@ jobs:
   quality:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.3'
           extensions: gd, exif, xmlwriter, simplexml
@@ -32,7 +34,12 @@ jobs:
           php tests/editorial-box-fields.php
           node tests/editor-templates.mjs
       - name: Validate manifests and build ZIPs
-        run: python3 tools/package.py
+        run: |
+          python3 tools/check_workflow_pins.py
+          python3 tools/package.py
+          (cd dist && sha256sum *.zip updates.xml > "$RUNNER_TEMP/package-digests")
+          python3 tools/package.py
+          (cd dist && sha256sum --check "$RUNNER_TEMP/package-digests")
       - name: Browser layout checks
         run: |
           npm install --no-save --ignore-scripts playwright@1.56.1
@@ -41,13 +48,13 @@ jobs:
           php tests/render-boxes.php > dist/visual/boxes.html
           node tests/visual-boxes.mjs
           node tests/gallery-layout.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: operaplus-extensions-preview
           path: |
             dist/*.zip
             dist/updates.xml
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: editorial-box-visual-checks
