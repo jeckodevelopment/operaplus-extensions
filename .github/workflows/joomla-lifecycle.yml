@@ -21,8 +21,8 @@ jobs:
             checksum_tool: sha256sum
           - joomla: '6.2.1'
             php: '8.5.13'
-            checksum: 7dc3d9adfef1816c11cf10fc5ec26abd33fa9779
-            checksum_tool: sha1sum
+            checksum: 1587c4ec74131ac4cbcf44bce20af22f364486c4169d5c569fb53cf8029c169c
+            checksum_tool: sha256sum
     services:
       database:
         image: mysql:8.0
@@ -39,10 +39,11 @@ jobs:
           --health-timeout=5s
           --health-retries=10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           fetch-depth: 0
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '${{ matrix.php }}'
           extensions: mysqli, pdo_mysql, mbstring, xml, zip, intl, gd, exif, curl
@@ -83,7 +84,7 @@ jobs:
           JOOMLA_ROOT: ${{ runner.temp }}/joomla
           MYSQL_PWD: ci-test-password
         run: bash tests/editor-runtime.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: joomla-editor-runtime-${{ matrix.joomla }}

@@ -4,7 +4,7 @@ from datetime import date
 import hashlib
 import re
 import xml.etree.ElementTree as ET
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
@@ -13,6 +13,32 @@ version = (ROOT / "VERSION").read_text().strip()
 assert re.fullmatch(r"\d+\.\d+\.\d+", version)
 release_date = (ROOT / 'RELEASE_DATE').read_text().strip()
 assert date.fromisoformat(release_date).isoformat() == release_date
+def safe_source(path, base):
+    if not path.is_relative_to(base):
+        raise ValueError(f"Outside package root: {path}")
+    relative = path.relative_to(base)
+    if path.resolve() != base.resolve() / relative or any(part in (".git", ".github", "__pycache__", "node_modules", ".env") or part.startswith(".") for part in relative.parts):
+        raise ValueError(f"Unsafe package source: {path}")
+    if not path.is_file() or path.is_symlink():
+        raise ValueError(f"Not a regular package file: {path}")
+    return path
+
+def write_entry(archive, path, base, name):
+    safe_source(path, base)
+    target = Path(name)
+    if target.is_absolute() or ".." in target.parts or "\\" in str(target):
+        raise ValueError(f"Unsafe archive path: {name}")
+    entry = ZipInfo(target.as_posix(), (1980, 1, 1, 0, 0, 0))
+    entry.external_attr = 0o100644 << 16
+    entry.compress_type = ZIP_DEFLATED
+    archive.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)
+
+def verify_archive(path):
+    with ZipFile(path) as archive:
+        names = archive.namelist()
+        assert len(names) == len(set(names))
+        assert archive.testzip() is None
+
 packages = {"lib_operaplus": "operaplus.xml",
             "mod_operaplus_atlas": "mod_operaplus_atlas.xml",
             "plg_fields_operaplusatlas": "operaplusatlas.xml",
@@ -40,8 +66,11 @@ for name, manifest in packages.items():
     assert tree.findtext("creationDate") == release_date, name
     with ZipFile(DIST / f"{name}-{version}.zip", "w", ZIP_DEFLATED) as archive:
         for file in sorted(folder.rglob("*")):
+            if file.is_symlink():
+                raise ValueError(f'Symbolic link in package: {file}')
             if file.is_file():
-                archive.write(file, file.relative_to(folder))
+                write_entry(archive, file, folder, file.relative_to(folder))
+    verify_archive(DIST / f"{name}-{version}.zip")
     print(name, version)
 
 manifest = ROOT / "pkg_operaplus" / "pkg_operaplus.xml"
@@ -53,13 +82,14 @@ expected = {f"{name}-{version}.zip" for name in packages}
 assert {f.text.strip() for f in package.findall("./files/file")} == expected
 filename = f"pkg_operaplus-{version}.zip"
 with ZipFile(DIST / filename, "w", ZIP_DEFLATED) as archive:
-    archive.write(manifest, "pkg_operaplus.xml")
+    write_entry(archive, manifest, manifest.parent, "pkg_operaplus.xml")
     script = package.findtext("scriptfile")
     if script:
         assert (manifest.parent / script).is_file()
-        archive.write(manifest.parent / script, script)
+        write_entry(archive, manifest.parent / script, manifest.parent, script)
     for item in package.findall("./files/file"):
-        archive.write(DIST / item.text.strip(), "packages/" + item.text.strip())
+        write_entry(archive, DIST / item.text.strip(), DIST, "packages/" + item.text.strip())
+verify_archive(DIST / filename)
 
 # Generated feed is published only with a stable GitHub release.
 updates = ET.Element("updates")

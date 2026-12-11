@@ -27,8 +27,10 @@ jobs:
           --health-timeout=5s
           --health-retries=10
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: '8.3'
           extensions: mysqli, pdo_mysql, mbstring, xml, zip, intl, gd, curl
@@ -55,7 +57,7 @@ jobs:
           JOOMLA_TEST_USER: ciadmin
           JOOMLA_TEST_PASSWORD: CiTestPassword-2026!
         run: bash tests/web-package-upload.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: joomla-web-package-upload
