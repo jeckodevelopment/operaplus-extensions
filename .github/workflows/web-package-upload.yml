@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 15
     services:
       database:
-        image: mysql:8.0
+        image: mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
         env:
           MYSQL_ROOT_PASSWORD: ci-root-password
           MYSQL_DATABASE: joomla_test
@@ -48,8 +48,8 @@ jobs:
           php installation/joomla.php install --no-interaction --site-name="OperaPlus CI" --admin-user="CI Administrator" --admin-username=ciadmin --admin-password="CiTestPassword-2026!" --admin-email=ci@example.invalid --db-type=mysqli --db-host=127.0.0.1 --db-user=joomla_test --db-pass=ci-test-password --db-name=joomla_test --db-prefix=ci_ --db-encryption=0 --public-folder=""
       - name: Browser dependencies
         run: |
-          npm install --no-save --ignore-scripts playwright@1.56.1
-          npx playwright install --with-deps chromium
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium
       - name: Upload cumulative ZIP through the native Joomla web installer
         env:
           JOOMLA_ROOT: ${{ runner.temp }}/joomla
