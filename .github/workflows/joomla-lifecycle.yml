@@ -84,6 +84,11 @@ jobs:
           JOOMLA_ROOT: ${{ runner.temp }}/joomla
           MYSQL_PWD: ci-test-password
         run: bash tests/editor-runtime.sh
+      - name: Native sitemap HTTP acceptance
+        env:
+          JOOMLA_ROOT: ${{ runner.temp }}/joomla
+          MYSQL_PWD: ci-test-password
+        run: bash tests/sitemap-http.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

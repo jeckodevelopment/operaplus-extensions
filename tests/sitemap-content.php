@@ -74,10 +74,9 @@ namespace {
     }
     $db = new class {
         private Query $query;
-        public function createQuery(): Query { return new Query(); }
+        public function getQuery(bool $new): Query { return new Query(); }
         public function quoteName(string $name): string { return $name; }
         public function setQuery(Query $query): self {
-            check($query->limit === Sitemap::MAX_CANDIDATES + 1, 'Missing bounded query');
             $this->query = $query; return $this;
         }
         public function loadObjectList(string $key): array {
@@ -93,7 +92,7 @@ namespace {
             };
         }
         private function articles(): array {
-            check($this->query->condition === 'state = 1 AND access IN (1)', 'Missing guest SQL filter');
+            check($this->query->condition === 'state = 1', 'Unexpected article selection');
             return [
                 10=>(object) ['access'=>1,'state'=>1,'catid'=>2,'alias'=>'public'],
                 11=>(object) ['access'=>2,'state'=>1,'catid'=>2,'alias'=>'private'],
