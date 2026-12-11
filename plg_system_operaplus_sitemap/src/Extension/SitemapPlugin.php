@@ -100,11 +100,11 @@ final class SitemapPlugin extends CMSPlugin implements SubscriberInterface
         $now = gmdate('Y-m-d H:i:s');
         $db = $this->getDatabase();
         $load = static function (string $table, string $columns, string $condition = '') use ($db): array {
-            $q = $db->getQuery(true)->select($columns)->from($db->quoteName($table));
+            $q = $db->createQuery()->select($columns)->from($db->quoteName($table));
             if ($condition !== '') {
                 $q->where($condition);
             }
-            $rows = $db->setQuery($q, 0, Sitemap::MAX_CANDIDATES + 1)->loadObjectList('id');
+            $rows = $db->setQuery($q->setLimit(Sitemap::MAX_CANDIDATES + 1, 0))->loadObjectList('id');
             // Never silently publish a truncated or incomplete sitemap.
             Sitemap::assertCandidateCount(count($rows));
             return $rows;
