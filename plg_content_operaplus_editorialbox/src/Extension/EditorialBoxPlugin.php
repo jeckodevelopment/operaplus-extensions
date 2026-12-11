@@ -40,7 +40,8 @@ final class EditorialBoxPlugin extends CMSPlugin implements SubscriberInterface
             && $app->getDocument()->getType() === 'html';
         if ($fullArticle) {
             require_once JPATH_LIBRARIES . '/operaplus/src/EditorialBoxFields.php';
-            $rows = Renderer::index(Fields::rows($item));
+            $levels = array_map('intval', $app->getIdentity()->getAuthorisedViewLevels());
+            $rows = Renderer::index(Fields::rows($item, $levels));
             $labels = [];
             foreach (Renderer::TYPES as $type) {
                 $labels[$type] = Text::_('PLG_CONTENT_OPEBOX_' . strtoupper($type));

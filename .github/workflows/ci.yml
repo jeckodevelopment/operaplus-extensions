@@ -29,6 +29,7 @@ jobs:
           php tests/gallery-upload-limit.php
           php tests/gallery-renderer.php
           php tests/editorial-box-renderer.php
+          php tests/editorial-box-fields.php
           node tests/editor-templates.mjs
       - name: Validate manifests and build ZIPs
         run: python3 tools/package.py
