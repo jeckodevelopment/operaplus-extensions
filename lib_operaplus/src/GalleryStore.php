@@ -282,6 +282,15 @@ final class Store
             throw new \InvalidArgumentException('Invalid gallery image');
         }
         $folder = $this->folder($article, $gallery);
+        // Reject ineligible writes before spending resources on image conversion.
+        // Recheck under the write lock below to handle concurrent changes.
+        $this->locked($folder, function () use ($folder, $requireStage): void {
+            $doc = $this->metadata($folder);
+            if ($requireStage) { self::assertStage($doc); }
+            if (count($doc['images']) >= self::MAX_IMAGES) {
+                throw new \RuntimeException('Gallery image limit reached');
+            }
+        });
         // Conversion outside the lock: slow encoders cannot block other editors.
         $reason = null;
         $large = ($this->convert)($data, $extension, $quality, 1920, $reason);

@@ -81,6 +81,17 @@ try {
     $recent = $store->create(42, $now - 10);
     $active = $store->create(42, $now + 3600);
     rejects(fn () => $store->update(42, $expired, [], '', [], true));
+    // An expired or committed editing stage must not invoke the image encoder.
+    $conversions = 0;
+    $guarded = new Store($root, static function () use (&$conversions): ?string {
+        ++$conversions;
+        return null;
+    });
+    rejects(fn () => $guarded->add(42, $expired, $png, 'png', 85, true));
+    rejects(fn () => $guarded->add(42, $stage, $png, 'png', 85, true));
+    check($conversions === 0, 'Ineligible stage must not invoke converter');
+    rejects(fn () => $guarded->add(42, $active, $png, 'png', 85, true));
+    check($conversions === 1, 'Eligible stage reaches converter');
     $statuses = array_column(iterator_to_array($store->inventory($now)), 'status', 'gallery');
     check($statuses[$expired] === 'expired-stage' && $statuses[$recent] === 'stage'
         && $statuses[$active] === 'stage' && $statuses[$stage] === 'retained', 'Inventory classification');

@@ -35,7 +35,9 @@ final class GalleryPlugin extends CMSPlugin implements SubscriberInterface
         // Do not expose shortcode text in category/list previews, search results,
         // or unrelated content contexts. A gallery belongs to its current article.
         if ($context !== 'com_content.article' || $app->getInput()->getCmd('view') !== 'article'
-            || $event->getParams()->get('intro_only') || (int) ($item->id ?? 0) < 1) {
+            || !$event->getParams()->get('access-view', false)
+            || $event->getParams()->get('intro_only') || (int) ($item->id ?? 0) < 1
+            || $app->getDocument()->getType() !== 'html') {
             $item->text = Renderer::replace($item->text, static fn () => '');
             return;
         }
