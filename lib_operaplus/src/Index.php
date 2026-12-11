@@ -26,6 +26,24 @@ final class Index
             && (!isset($p['port']) || $p['port'] === 443);
     }
 
+    private static function entityUrl(mixed $url): ?string
+    {
+        if (!self::https($url, ['opera.plus']) || !str_starts_with($url, 'https://opera.plus/atlas/')) {
+            return null;
+        }
+        $parts = parse_url($url);
+        $path = $parts['path'] ?? '';
+        $decoded = rawurldecode($path);
+        if (isset($parts['query']) || isset($parts['fragment'])
+            || preg_match('~%(?:2f|5c)~i', $path)
+            || preg_match('~[\x00-\x20\x7f\\\\%]~', $decoded)
+            || str_contains($decoded, '//')
+            || preg_match('~(?:^|/)\.{1,2}(?:/|$)~', $decoded)) {
+            return null;
+        }
+        return $url;
+    }
+
     private static function image(mixed $image): ?array
     {
         if (!is_array($image)) {
@@ -69,7 +87,7 @@ final class Index
                 throw new \UnexpectedValueException('Invalid or duplicate reference');
             }
             $url = $entity['url'] ?? null;
-            $entity['url'] = self::https($url, ['opera.plus']) && str_starts_with($url, 'https://opera.plus/atlas/') ? $url : null;
+            $entity['url'] = self::entityUrl($url);
             $entity['subtitle'] = is_string($entity['subtitle'] ?? null) ? $entity['subtitle'] : null;
             $entity['image'] = self::image($entity['image'] ?? null);
             $entity['fallback_image'] = self::image($entity['fallback_image'] ?? null);
@@ -127,11 +145,26 @@ final class Index
         }
         // Never hold up a page waiting for another request to refresh.
         $dir = dirname($cacheFile);
-        $lock = is_dir($dir) && is_writable($dir) ? @fopen($cacheFile . '.lock', 'c+') : false;
+        $lockPath = $cacheFile . '.lock';
+        clearstatcache(true, $lockPath);
+        // Do not open or truncate redirected cache locks or special files.
+        if (is_link($lockPath) || (file_exists($lockPath) && !is_file($lockPath))) {
+            return $previous;
+        }
+        $lock = is_dir($dir) && is_writable($dir) ? @fopen($lockPath, 'c+') : false;
         if (!$lock) {
             // Degrade without filesystem caching when the server cache is unavailable.
             try { return self::decode(($fetch ?? self::fetch(...))()); }
             catch (\Throwable) { return $previous; }
+        }
+        clearstatcache(true, $lockPath);
+        $opened = fstat($lock);
+        $named = @lstat($lockPath);
+        if (!$opened || !$named || ($named['mode'] & 0170000) !== 0100000
+            || $opened['dev'] !== $named['dev'] || $opened['ino'] !== $named['ino']
+            || $opened['nlink'] !== 1) {
+            fclose($lock);
+            return $previous;
         }
         if (!flock($lock, LOCK_EX | LOCK_NB)) {
             fclose($lock);
@@ -144,7 +177,7 @@ final class Index
                 return $latest;
             }
             rewind($lock);
-            $lastAttempt = (int) stream_get_contents($lock);
+            $lastAttempt = (int) stream_get_contents($lock, 32);
             if ($lastAttempt > time() - self::RETRY_SECONDS) {
                 return $previous;
             }
