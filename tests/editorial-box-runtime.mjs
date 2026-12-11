@@ -109,6 +109,17 @@ try {
   assert.equal(await guest.locator('aside.op-editorial-box').count(),0);
   assert.ok(!(await guest.locator('body').innerText()).includes('CI box formatted body'));
   db("UPDATE ci_fields SET access=1 WHERE name='operaplus-editorial-boxes'");
+  // A restricted nested field must not leak its value through a public subform.
+  db("UPDATE ci_fields SET access=3 WHERE name='operaplus-box-body'");
+  try {
+    await guest.goto(base+'/index.php?option=com_content&view=article&id='+id);
+    assert.equal(await guest.locator('aside.op-editorial-box').count(),0);
+    assert.ok(!(await guest.locator('body').innerText()).includes('CI box formatted body'));
+  } finally {
+    db("UPDATE ci_fields SET access=1 WHERE name='operaplus-box-body'");
+  }
+  await guest.goto(base+'/index.php?option=com_content&view=article&id='+id);
+  await guest.locator('aside.op-editorial-box').waitFor();
   await guest.close();
   console.log('Native editorial box creation, unsaved selection, saved article in Magazine subcategory and guest rendering OK.');
 } catch(error) {
