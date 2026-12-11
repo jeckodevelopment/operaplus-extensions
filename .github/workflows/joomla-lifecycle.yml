@@ -25,7 +25,7 @@ jobs:
             checksum_tool: sha256sum
     services:
       database:
-        image: mysql:8.0
+        image: mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
         env:
           MYSQL_ROOT_PASSWORD: ci-root-password
           MYSQL_DATABASE: joomla_test
@@ -72,8 +72,8 @@ jobs:
         run: bash tests/joomla-lifecycle.sh
       - name: Install browser test dependencies
         run: |
-          npm install --no-save --ignore-scripts playwright@1.56.1
-          npx playwright install --with-deps chromium
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright install --with-deps chromium
       - name: Build pinned 0.3.3 upgrade baseline
         run: |
           mkdir -p "$RUNNER_TEMP/baseline"
