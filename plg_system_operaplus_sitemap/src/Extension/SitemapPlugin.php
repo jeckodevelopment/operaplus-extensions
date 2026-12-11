@@ -66,7 +66,7 @@ final class SitemapPlugin extends CMSPlugin implements SubscriberInterface
         if ($status === 200) {
             $etag = '"' . hash('sha256', $body) . '"';
             $app->setHeader('ETag', $etag, true);
-            if (in_array($etag, array_map('trim', explode(',', $app->input->server->getString('HTTP_IF_NONE_MATCH', ''))), true)) {
+            if (Sitemap::matchesEtag($app->input->server->getString('HTTP_IF_NONE_MATCH', ''), $etag)) {
                 $status = 304;
             }
         } else {
@@ -87,6 +87,10 @@ final class SitemapPlugin extends CMSPlugin implements SubscriberInterface
             return [];
         }
         $levels = array_map('intval', Factory::getContainer()->get(UserFactoryInterface::class)->loadUserById(0)->getAuthorisedViewLevels());
+        if (!$levels) {
+            return [];
+        }
+        $accessCondition = 'access IN (' . implode(',', $levels) . ')';
         $now = gmdate('Y-m-d H:i:s');
         $db = $this->getDatabase();
         $load = static function (string $table, string $columns, string $condition = '') use ($db): array {
@@ -94,15 +98,21 @@ final class SitemapPlugin extends CMSPlugin implements SubscriberInterface
             if ($condition !== '') {
                 $q->where($condition);
             }
-            return $db->setQuery($q)->loadObjectList('id');
+            $rows = $db->setQuery($q, 0, Sitemap::MAX_CANDIDATES + 1)->loadObjectList('id');
+            // Never silently publish a truncated or incomplete sitemap.
+            Sitemap::assertCandidateCount(count($rows));
+            return $rows;
         };
         $menus = $load('#__menu', 'id, parent_id, type, link, access, published, params, home', 'client_id = 0');
         $categories = $load('#__categories', 'id, parent_id, access, published, params, metadata, modified_time', "extension = 'com_content'");
-        $articles = $load('#__content', 'id, alias, catid, access, state, metadata, publish_up, publish_down, modified, created', 'state = 1');
+        $articles = $load('#__content', 'id, alias, catid, access, state, metadata, publish_up, publish_down, modified, created', 'state = 1 AND ' . $accessCondition);
         $excludedMenus = Sitemap::ids((string) $this->params->get('exclude_menu', ''));
         $excludedCats = Sitemap::ids((string) $this->params->get('exclude_category', ''));
         $extra = Sitemap::ids((string) $this->params->get('extra_menu', ''));
-        $categoryAllowed = static fn(int $id): bool => $id > 1 && Sitemap::allowedTree($id, $categories, $levels, $excludedCats, $now);
+        $categoryDecisions = [];
+        $categoryAllowed = static function (int $id) use (&$categoryDecisions, $categories, $levels, $excludedCats, $now): bool {
+            return $categoryDecisions[$id] ??= $id > 1 && Sitemap::allowedTree($id, $categories, $levels, $excludedCats, $now);
+        };
         $articleAllowed = static fn(object $article): bool => Sitemap::publicRow($article, $levels, $now) && $categoryAllowed((int) $article->catid);
         $entries = [];
         $direct = [];

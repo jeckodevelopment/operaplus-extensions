@@ -27,3 +27,17 @@ check((string) $parsed->url->loc==='https://opera.plus/a&b');
 check(!isset($parsed->url->priority));
 check(str_contains(Sitemap::xml(['https://opera.plus/atlas/sitemap.xml'=>null],true),'sitemapindex'));
 echo "Sitemap policy and XML tests passed.\n";
+
+Sitemap::assertCandidateCount(Sitemap::MAX_CANDIDATES);
+try {
+    Sitemap::assertCandidateCount(Sitemap::MAX_CANDIDATES + 1);
+    throw new RuntimeException('Candidate cap not enforced');
+} catch (LengthException $e) {}
+$etag = '"abc"';
+foreach ([$etag, 'W/' . $etag, '*', '"other", W/' . $etag] as $header) {
+    check(Sitemap::matchesEtag($header, $etag));
+}
+foreach (['', '"different"', str_repeat('x', 8193) . ',' . $etag] as $header) {
+    check(!Sitemap::matchesEtag($header, $etag));
+}
+echo "Sitemap candidate limits and conditional request tests passed.\n";

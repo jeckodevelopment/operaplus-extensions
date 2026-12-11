@@ -4,6 +4,30 @@ namespace OperaPlus\Plugin\System\Sitemap;
 
 final class Sitemap
 {
+    public const MAX_URLS = 50000;
+    public const MAX_CANDIDATES = 50000;
+
+    public static function assertCandidateCount(int $count): void
+    {
+        if ($count > self::MAX_CANDIDATES) {
+            throw new \LengthException('Sitemap candidate limit exceeded.');
+        }
+    }
+
+    public static function matchesEtag(string $header, string $etag): bool
+    {
+        if (strlen($header) > 8192) {
+            return false;
+        }
+        foreach (explode(',', $header) as $candidate) {
+            $candidate = trim($candidate);
+            if ($candidate === '*' || $candidate === $etag || $candidate === 'W/' . $etag) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function ids(string $value): array
     {
         return array_values(array_filter(array_map('intval', preg_split('/[\s,]+/', $value))));
@@ -89,7 +113,7 @@ final class Sitemap
 
     public static function xml(array $entries, bool $index = false): string
     {
-        if (count($entries) > 50000) {
+        if (count($entries) > self::MAX_URLS) {
             throw new \LengthException('Sitemap requires pagination.');
         }
         $writer = new \XMLWriter();
