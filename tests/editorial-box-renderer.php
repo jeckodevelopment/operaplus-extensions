@@ -39,4 +39,10 @@ foreach (['javascript:alert(1)','data:image/png;base64,abc','//evil.example/x.jp
 check(str_contains(Renderer::sanitize('<img src="/subsite/images/a%20b.jpg" width="100%" height="-10">'), 'src="/subsite/images/a%20b.jpg" alt="" loading'), 'safe subsite URL, invalid sizes omitted');
 check(str_contains(Renderer::box(array_replace($row,['body'=>'<img src="images/photo.png">']), []), '<img '), 'image-only box');
 check(Renderer::box(array_replace($row,['body'=>'<img src="data:image/png;base64,abc">']), []) === '', 'invalid image-only box');
+foreach (['https://user:pass@example.com/path', 'https:///example.com', 'https:example.com', '//example.com', 'javascript:alert(1)', 'data:text/html,test'] as $href) {
+    check(!str_contains(Renderer::sanitize('<a href="' . $href . '">Link</a>'), '<a '), 'Unsafe link rejected');
+}
+foreach (['https://example.com/a', '/magazine', '../magazine', '#section', '?page=2', 'mailto:info@example.com'] as $href) {
+    check(str_contains(Renderer::sanitize('<a href="' . $href . '">Link</a>'), '<a '), 'Ordinary editorial link preserved');
+}
 echo "Editorial box renderer OK\n";

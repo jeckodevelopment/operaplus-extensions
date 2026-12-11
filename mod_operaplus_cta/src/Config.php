@@ -17,8 +17,18 @@ final class Config
         if (isset($parts['scheme'])) {
             return strtolower($parts['scheme']) === 'https' && !empty($parts['host']) ? $url : '';
         }
-        if (isset($parts['host']) || ($image && preg_match('~(?:^|/)(?:\\.\\.?|%2e)(?:/|$)~i', $url)) || ($image && !preg_match('~^/?images/[^?#]+$~iD', $url))) {
+        if (isset($parts['host'])) {
             return '';
+        }
+        if ($image) {
+            $decoded = rawurldecode($url);
+            if (!preg_match('~^/?images/[^?#]+$~iD', $url)
+                || preg_match('~%(?:2f|5c)~i', $url)
+                || preg_match('~[\x00-\x1f\x7f\\\\:?#%]~', $decoded)
+                || str_contains($decoded, '//')
+                || preg_match('~(?:^|/)\.{1,2}(?:/|$)~', $decoded)) {
+                return '';
+            }
         }
         return $url;
     }

@@ -14,7 +14,7 @@ final class Renderer
         $pattern = '~<p(?:\s[^<>]*)?>\s*\{operaplusgallery\s+id=(?:"|&quot;)([a-f0-9]{24})(?:"|&quot;)\s+columns=(?:"|&quot;)([234])(?:"|&quot;)\}\s*</p>~i';
         // Tokenise tags and comments so an apparent shortcode inside an
         // attribute, a script, or a comment is never interpreted.
-        $parts = preg_split('~(<!--[\s\S]*?-->|<(?:script|style|textarea|pre|code)\b[^>]*>[\s\S]*?</(?:script|style|textarea|pre|code)\s*>|<(?:"[^"]*"|\'[^\']*\'|[^\'">])*>)~i', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        $parts = preg_split('~(<!--[\s\S]*?-->|<(?:script|style|textarea|pre|code|a|button|select|template)\b[^>]*>[\s\S]*?</(?:script|style|textarea|pre|code|a|button|select|template)\s*>|<(?:"[^"]*"|\'[^\']*\'|[^\'">])*>)~i', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
         if (!is_array($parts)) {
             return $html;
         }

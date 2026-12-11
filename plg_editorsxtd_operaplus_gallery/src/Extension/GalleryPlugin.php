@@ -18,6 +18,7 @@ use Joomla\Registry\Registry;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
 use Joomla\Database\DatabaseInterface;
+use Joomla\Database\ParameterType;
 use Joomla\Event\SubscriberInterface;
 use OperaPlus\Gallery\Store;
 use OperaPlus\Gallery\UploadLimit;
@@ -47,7 +48,8 @@ final class GalleryPlugin extends CMSPlugin implements SubscriberInterface
         }
         $db = Factory::getContainer()->get(DatabaseInterface::class);
         $query = $db->getQuery(true)->select($db->quoteName(['id', 'created_by', 'checked_out', 'state']))
-            ->from($db->quoteName('#__content'))->where($db->quoteName('id') . ' = ' . $id);
+            ->from($db->quoteName('#__content'))->where($db->quoteName('id') . ' = :articleId')
+            ->bind(':articleId', $id, ParameterType::INTEGER);
         $article = $db->setQuery($query)->loadObject();
         $user = $this->getApplication()->getIdentity();
         $asset = 'com_content.article.' . $id;

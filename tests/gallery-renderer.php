@@ -22,4 +22,8 @@ check(Renderer::replace($block,fn()=> '') === '', 'Hidden preview');
 $comment='<!-- '.$block.' -->';
 $attr='<div title="'.htmlspecialchars($block,ENT_QUOTES).'">test</div>';
 check(Renderer::replace($comment.$attr.'<pre>'.$block.'</pre>',fn()=> 'BAD') === $comment.$attr.'<pre>'.$block.'</pre>', 'Non-content contexts untouched');
+foreach (['a','button','select','template'] as $tag) {
+    $nested = '<' . $tag . '>' . $block . '</' . $tag . '>';
+    check(Renderer::replace($nested, fn () => 'BAD') === $nested, 'Non-content block: ' . $tag);
+}
 echo "Gallery renderer: article binding, escaping, columns, thumbnail, fallback and safe shortcode contexts passed.\n";
