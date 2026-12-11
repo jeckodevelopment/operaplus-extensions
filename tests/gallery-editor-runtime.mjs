@@ -87,6 +87,10 @@ try {
     return res.json();
   }
   assert.equal((await api('read')).success,true);
+  const wrongToken = await page.request.post(endpoint,{form:{['0'.repeat(32)]:'1',action:'read',article:String(article),gallery:match[1]}});
+  assert.equal((await wrongToken.json()).success,false,'Invalid CSRF accepted');
+  const getRequest = await page.request.get(endpoint+'&'+new URLSearchParams({[token]:'1',action:'read',article:String(article),gallery:match[1]}));
+  assert.equal((await getRequest.json()).success,false,'GET accepted for gallery operation');
   assert.equal((await api('discard')).success,false,'Committed gallery deleted');
   assert.equal((await api('read',{article:'999999999'})).success,false,'Nonexistent article accepted');
   const temp=(await api('create')).data[0].gallery;
@@ -115,6 +119,8 @@ try {
   const db = sql => execFileSync('mysql',['--protocol=TCP','-h','127.0.0.1','-u','joomla_test','-N','-B','joomla_test','-e',sql],{encoding:'utf8'});
   db('UPDATE ci_content SET state=1, access=1, publish_up=NULL, publish_down=NULL WHERE id='+article);
   const guest = await browser.newPage({viewport:{width:1440,height:1000}});
+  const guestAjax = await guest.request.post('http://127.0.0.1:8080/index.php?option=com_ajax&group=editors-xtd&plugin=operaplusgallery&format=json',{form:{[token]:'1',action:'read',article:String(article),gallery:match[1]}});
+  assert.notEqual((await guestAjax.json()).success,true,'Guest gallery AJAX accepted');
   await guest.goto('http://127.0.0.1:8080/index.php?option=com_content&view=article&id='+article);
   assert.equal(await guest.locator('script[src*="plg_content_operaplus_gallery"]').count(),1);
   const grid=guest.locator('.op-photo-gallery');
