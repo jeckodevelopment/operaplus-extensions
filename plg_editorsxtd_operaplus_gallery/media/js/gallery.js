@@ -41,6 +41,7 @@ JoomlaEditorButton.registerAction('operaplus-insert-gallery', (editor, options) 
     dialog.showModal();
     return;
   }
+  dialog.append(create('p', l.publicmedia, 'op-gallery-public-media'));
   let gallery = '', photos = [], expected = [], busy = false, inserted = false, dragId = '', originalToken = '';
   const status = create('p', '', 'op-gallery-status');
   status.setAttribute('role', 'status');

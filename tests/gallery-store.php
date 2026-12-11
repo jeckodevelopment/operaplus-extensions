@@ -92,7 +92,22 @@ try {
     check($conversions === 0, 'Ineligible stage must not invoke converter');
     rejects(fn () => $guarded->add(42, $active, $png, 'png', 85, true));
     check($conversions === 1, 'Eligible stage reaches converter');
-    $statuses = array_column(iterator_to_array($store->inventory($now)), 'status', 'gallery');
+    $extraStage = $store->create(42, $now - Store::PURGE_GRACE - 20);
+    $extraFolder = $root . '/galleries/article-42/gallery-' . $extraStage;
+    copy($full, $extraFolder . '/' . str_repeat('a', 24) . '.webp');
+    $brokenStage = $store->fork(42, $gallery, $now + 3600);
+    $missingFile = $root . '/' . substr(Store::relativePath(42, $brokenStage, $edit['id'], true), 7);
+    unlink($missingFile);
+    $inventory = array_column(iterator_to_array($store->inventory($now)), null, 'gallery');
+    check($inventory[$extraStage]['status'] === 'review' && $inventory[$extraStage]['unreferenced_files'] === 1,
+        'Unexplained stage files require review, never automatic purge');
+    check($inventory[$brokenStage]['status'] === 'review' && $inventory[$brokenStage]['missing_files'] === 1,
+        'Missing thumbnail requires review');
+    check($inventory[$gallery]['status'] === 'retained' && $inventory[$gallery]['unreferenced_files'] === 2,
+        'Retained historical photos are reported, not deleted');
+    check($inventory[$stage]['missing_files'] === 0 && $inventory[$stage]['unreferenced_files'] === 0,
+        'Complete committed revision');
+    $statuses = array_column($inventory, 'status', 'gallery');
     check($statuses[$expired] === 'expired-stage' && $statuses[$recent] === 'stage'
         && $statuses[$active] === 'stage' && $statuses[$stage] === 'retained', 'Inventory classification');
     rejects(fn () => $store->discard(42, $recent, true, $now - Store::PURGE_GRACE));

@@ -18,7 +18,7 @@ Storage, editor and frontend renderer implemented. Both gallery plugins are opt-
 5. Per modificare una galleria già inserita, riaprire il pulsante e scegliere la galleria esistente. Le modifiche creano una nuova revisione; applicare e salvare l'articolo.
 6. Le anteprime pubbliche sono ritagliate visivamente in riquadri uniformi 4:3; ogni riga è centrata. Il lightbox conserva la fotografia intera. Verificare anteprime, lightbox, frecce, ESC, swipe, desktop e smartphone. Senza JavaScript, i link aprono la foto grande.
 
-Le immagini sono file pubblici standard Joomla: non caricare materiale confidenziale o soggetto a embargo. Le versioni storiche devono essere conservate finché non esiste un inventario affidabile delle referenze. Non eliminare cartelle a mano senza backup.
+Le immagini e i metadati associati sono file pubblici standard Joomla, anche durante la preparazione: non caricare materiale confidenziale o soggetto a embargo. L'editor mostra un avviso prima del caricamento. Gli ACL dell'articolo proteggono la pagina, non l'accesso diretto ai file. Le versioni storiche devono essere conservate finché non esiste un inventario affidabile delle referenze. Non eliminare cartelle a mano senza backup.
 
 ## Manutenzione (amministratore)
 
@@ -28,7 +28,7 @@ Dalla root di Joomla, con accesso shell:
 php libraries/operaplus/cli/gallery-audit.php
 ```
 
-Il comando è solo di lettura e restituisce JSON Lines con articolo, galleria, stato, numero foto e dimensione, più un riepilogo su stderr. `retained` indica una revisione già inserita o preesistente, non un orfano accertato. `review` richiede verifica manuale.
+Il comando è solo di lettura e restituisce JSON Lines con articolo, galleria, stato, numero foto e dimensione, più un riepilogo su stderr. `retained` indica una revisione già inserita o preesistente, non un orfano accertato. `review` richiede verifica manuale. `missing_files` conta le varianti attese ma mancanti; `unreferenced_files` conta i WebP presenti ma non elencati nei metadati correnti. Una revisione storica può contenere legittimamente foto non elencate: restano `retained`. File mancanti o foto non associate in una bozza richiedono revisione e sono esclusi dalla pulizia automatizzabile. I conteggi non sono una prova che un file sia orfano.
 
 Per eliminare soltanto le bozze temporanee scadute da almeno altre 24 ore, fare un backup e arrestare l'accesso HTTP/worker al sito (finestra offline reale; l'opzione non arresta Joomla). Eseguire:
 

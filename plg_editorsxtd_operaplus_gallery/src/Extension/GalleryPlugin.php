@@ -95,7 +95,7 @@ final class GalleryPlugin extends CMSPlugin implements SubscriberInterface
         require_once JPATH_LIBRARIES . '/operaplus/src/GalleryStore.php';
         $labels = [];
         foreach (['button','title','draft','drop','choose','columns','credit','alt','caption','individual','remove','up','down',
-            'insert','cancel','busy','ready','failed','empty','limit','retry','confirmcancel','error','existing','new','edit','apply','changed','maxupload','toolarge','uploadunavailable'] as $key) {
+            'insert','cancel','busy','ready','failed','empty','limit','retry','confirmcancel','error','existing','new','edit','apply','changed','maxupload','toolarge','uploadunavailable','publicmedia'] as $key) {
             $labels[$key] = Text::_('PLG_OPGALLERY_' . strtoupper($key));
         }
         $event->getButtonsRegistry()->add(new Button($this->_name, [

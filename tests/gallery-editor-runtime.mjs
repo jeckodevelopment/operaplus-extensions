@@ -45,6 +45,7 @@ try {
   assert.ok((await page.evaluate(()=>tinymce.get('jform_articletext').getContent())).includes('Existing article text'),'Fixture after initial save');
   await page.evaluate(()=>{const ed=tinymce.get('jform_articletext');ed.focus();ed.selection.select(ed.getBody(),true);ed.selection.collapse(false);});
   await open();
+  await dialog.getByText('Images are public files even before the article is saved or published.',{exact:false}).waitFor();
   const limitNote=dialog.locator('.op-gallery-upload-limit');
   await limitNote.waitFor();
   assert.match(await limitNote.innerText(),/Maximum file size per photo: [\d.,]+ MiB/);
@@ -78,6 +79,13 @@ try {
   for(const photo of data.images) for(const suffix of ['.webp','-thumb.webp']){
     assert.equal(readFileSync(join(folder,photo.id+suffix)).subarray(8,12).toString(),'WEBP');
   }
+  // Public Media Manager semantics: a known direct URL is accessible before article publication.
+  const anonymous = await browser.newContext();
+  try {
+    const media = await anonymous.request.get('http://127.0.0.1:8080/images/galleries/article-'+article+'/gallery-'+match[1]+'/'+data.images[0].id+'.webp');
+    assert.equal(media.status(),200,'Direct media visibility differs from the documented public storage policy');
+    assert.equal((await media.body()).subarray(8,12).toString(),'WEBP');
+  } finally { await anonymous.close(); }
   const endpoint=base+'?option=com_ajax&group=editors-xtd&plugin=operaplusgallery&format=json';
   const denied=await page.request.post(endpoint,{form:{action:'read',article:String(article),gallery:match[1]}});
   assert.equal((await denied.json()).success,false,'Missing CSRF accepted');

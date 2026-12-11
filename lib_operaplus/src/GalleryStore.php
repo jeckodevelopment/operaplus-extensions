@@ -245,7 +245,8 @@ final class Store
             foreach (new \FilesystemIterator($article->getPathname()) as $gallery) {
                 if ($gallery->isLink() || !$gallery->isDir()
                     || !preg_match('/^gallery-([a-f0-9]{24})$/D', $gallery->getFilename(), $g)) { continue; }
-                $row = ['article' => $articleId, 'gallery' => $g[1], 'status' => 'review', 'photos' => null, 'bytes' => null];
+                $row = ['article' => $articleId, 'gallery' => $g[1], 'status' => 'review', 'photos' => null, 'bytes' => null,
+                    'missing_files' => null, 'unreferenced_files' => null];
                 try {
                     $folder = $this->folder($articleId, $g[1]);
                     $doc = $this->metadata($folder);
@@ -253,14 +254,33 @@ final class Store
                         : ($doc['stage_until'] <= $now - self::PURGE_GRACE ? 'expired-stage' : 'stage');
                     $row['photos'] = count($doc['images']);
                     $bytes = 0;
+                    $expected = [];
+                    foreach ($doc['images'] as $photo) {
+                        $expected[$photo['id'] . '.webp'] = true;
+                        $expected[$photo['id'] . '-thumb.webp'] = true;
+                    }
+                    $unreferenced = 0;
                     foreach (new \FilesystemIterator($folder) as $file) {
                         if ($file->isLink() || !$file->isFile()
                             || !preg_match('/^(?:[a-f0-9]{24}(?:-thumb)?\.webp|gallery\.json|\.gallery\.lock|\.metadata-[a-f0-9]{24})$/D', $file->getFilename())) {
                             throw new \RuntimeException('Unexpected gallery file');
                         }
                         $bytes += $file->getSize();
+                        $name = $file->getFilename();
+                        if (isset($expected[$name])) {
+                            unset($expected[$name]);
+                        } elseif (str_ends_with($name, '.webp')) {
+                            ++$unreferenced;
+                        }
                     }
                     $row['bytes'] = $bytes;
+                    $row['missing_files'] = count($expected);
+                    $row['unreferenced_files'] = $unreferenced;
+                    // Retained revisions can intentionally contain historical photos.
+                    // A missing file, or an unexplained photo in a stage, needs review.
+                    if ($expected || ($unreferenced > 0 && isset($doc['stage_until']))) {
+                        $row['status'] = 'review';
+                    }
                 } catch (\Throwable $e) { $row['status'] = 'review'; }
                 yield $row;
             }
