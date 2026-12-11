@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.1 — 2026-12-11 (candidate, not published)
+
+- Security review: harden gallery access, uploads and diagnostics; editorial field permissions, URL and rendering boundaries; Atlas cache and sitemap resource controls.
+- CI supply-chain pinning, deterministic ZIPs, SHA-256 integrity verification, updated Actions and mandatory lifecycle gate support.
+- Staging acceptance and explicit release approval remain pending; public gallery storage and hosting configuration are unchanged.
+
 ## 2.4.0 — 2026-12-05
 
 - Editorial Box: native Joomla media picker, inline local raster images, alt text and optional captions; safe HTML and URL validation. Existing field IDs, ACL and values preserved. Responsive presentation in Template 2.4.0. User acceptance reported on 5 December 2026 (Extensions #45, Template #157).
