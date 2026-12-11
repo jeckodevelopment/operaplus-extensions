@@ -24,6 +24,7 @@ jobs:
       - name: Unit tests
         run: |
           php tests/sitemap.php
+          php tests/sitemap-content.php
           php tests/index.php
           php tests/cta.php
           php tests/image-optimizer.php
