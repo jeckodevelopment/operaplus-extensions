@@ -39,6 +39,11 @@ jobs:
           git fetch origin main
           git merge-base --is-ancestor HEAD origin/main
           python3 tools/package.py
+          if [[ "$version" == 2.4.1 ]]; then
+            approved_sha="$(sed -nE 's/^SHA-256: ([0-9a-f]{64})$/\1/p' "docs/releases/$version-approved.md")"
+            test -n "$approved_sha"
+            test "$(sha256sum "dist/pkg_operaplus-$version.zip" | cut -d' ' -f1)" = "$approved_sha"
+          fi
       - name: Publish immutable version assets
         env:
           GH_TOKEN: ${{ github.token }}
