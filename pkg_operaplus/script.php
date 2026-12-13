@@ -27,6 +27,19 @@ return new class implements InstallerScriptInterface {
             $map->load();
             require_once JPATH_LIBRARIES . '/operaplus/src/EditorialBoxSetup.php';
             try {
+                require_once JPATH_LIBRARIES . '/operaplus/src/OperaTvSetup.php';
+                if (!\OperaPlus\OperaTv\Setup::install()) {
+                    $message = 'Opera+ TV: no category is configured in the Opera+ template style; the YouTube article field was not created.';
+                    Log::add($message, Log::NOTICE, 'jerror');
+                    $app = \Joomla\CMS\Factory::getApplication();
+                    if ($app->isClient('administrator')) $app->enqueueMessage($message, 'notice');
+                }
+            } catch (\Throwable $setupError) {
+                Log::add('Opera+ TV field setup failed [OP-TV-SETUP-01]. Check the configured category and database availability.', Log::ERROR, 'jerror');
+                $app = \Joomla\CMS\Factory::getApplication();
+                if ($app->isClient('administrator')) $app->enqueueMessage('Opera+ TV: YouTube field setup incomplete; review the Joomla error log and update the package after configuring the category.', 'warning');
+            }
+            try {
                 if (!\OperaPlus\EditorialBox\Setup::install()) {
                     $message = 'Opera+ Editorial Box: Magazine category not found or ambiguous; select the root category in System - Opera+ Editorial Box Configuration and Feed, then save the plugin.';
                     Log::add($message, Log::NOTICE, 'jerror');
