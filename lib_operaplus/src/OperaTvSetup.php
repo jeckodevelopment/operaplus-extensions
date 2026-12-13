@@ -58,7 +58,7 @@ final class Setup
             return 'PHP Error at ' . basename($error->getFile()) . ':' . $error->getLine();
         }
 
-        if ($error instanceof \\RuntimeException) {
+        if ($error instanceof \RuntimeException) {
             $safeMessages = [
                 'Could not create Opera+ TV custom field group.' => 'custom-field-group-creation-failed',
                 'Missing Opera+ TV field group ID.' => 'custom-field-group-id-missing',
