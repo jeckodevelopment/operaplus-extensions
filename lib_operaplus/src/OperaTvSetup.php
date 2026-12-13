@@ -58,6 +58,25 @@ final class Setup
             return 'PHP Error at ' . basename($error->getFile()) . ':' . $error->getLine();
         }
 
+        if ($error instanceof \\RuntimeException) {
+            $safeMessages = [
+                'Could not create Opera+ TV custom field group.' => 'custom-field-group-creation-failed',
+                'Missing Opera+ TV field group ID.' => 'custom-field-group-id-missing',
+                'Could not create Opera+ TV YouTube field.' => 'youtube-field-creation-failed',
+                'Missing Opera+ TV field ID.' => 'youtube-field-id-missing',
+                'Conflicting Opera+ TV custom field: opera-tv-youtube' => 'youtube-field-name-conflict',
+            ];
+            $message = $error->getMessage();
+
+            if (isset($safeMessages[$message])) {
+                return $safeMessages[$message];
+            }
+
+            if (preg_match('/^Opera\\+ TV category association verification failed for field [0-9]+\\.$/', $message)) {
+                return 'category-association-verification-failed';
+            }
+        }
+
         return 'exception type ' . get_class($error);
     }
 
