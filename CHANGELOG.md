@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.4.4] — 2026-12-13 (Opera+ TV setup runtime fix)
+
+- Add a Joomla lifecycle case with a configured Opera+ TV category and assert the native YouTube field-category association; add bounded diagnostics for PHP errors without logging raw exception messages or server paths.
+
 ## [2.4.3] — 2026-12-13 (Opera+ TV category association fix)
 
 - Repair existing Opera+ TV YouTube fields left by a partial setup, synchronize their configured category associations, verify the saved associations and log the underlying setup exception for administrators.

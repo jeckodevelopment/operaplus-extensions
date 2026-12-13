@@ -33,6 +33,53 @@ final class Setup
         return array_map('intval', $valid);
     }
 
+
+    /**
+     * Return a bounded diagnostic for administrator logs without exposing raw
+     * database messages, server paths or arbitrary exception text.
+     */
+    public static function diagnosticSummary(\Throwable $error): string
+    {
+        if ($error instanceof \Error) {
+            $message = $error->getMessage();
+
+            if (preg_match('/^Call to undefined method ([\\\\A-Za-z0-9_]+)::([A-Za-z_][A-Za-z0-9_]*)\\(\\)$/', $message, $matches)) {
+                return 'undefined method ' . $matches[1] . '::' . $matches[2];
+            }
+
+            if (preg_match('/^Class "([\\\\A-Za-z0-9_]+)" not found$/', $message, $matches)) {
+                return 'missing class ' . $matches[1];
+            }
+
+            if (preg_match('/^Call to undefined function ([\\\\A-Za-z0-9_]+)$/', $message, $matches)) {
+                return 'undefined function ' . $matches[1];
+            }
+
+            return 'PHP Error at ' . basename($error->getFile()) . ':' . $error->getLine();
+        }
+
+        if ($error instanceof \RuntimeException) {
+            $safeMessages = [
+                'Could not create Opera+ TV custom field group.' => 'custom-field-group-creation-failed',
+                'Missing Opera+ TV field group ID.' => 'custom-field-group-id-missing',
+                'Could not create Opera+ TV YouTube field.' => 'youtube-field-creation-failed',
+                'Missing Opera+ TV field ID.' => 'youtube-field-id-missing',
+                'Conflicting Opera+ TV custom field: opera-tv-youtube' => 'youtube-field-name-conflict',
+            ];
+            $message = $error->getMessage();
+
+            if (isset($safeMessages[$message])) {
+                return $safeMessages[$message];
+            }
+
+            if (preg_match('/^Opera\\+ TV category association verification failed for field [0-9]+\\.$/', $message)) {
+                return 'category-association-verification-failed';
+            }
+        }
+
+        return 'exception type ' . get_class($error);
+    }
+
     public static function install(): bool
     {
         $categories = self::configuredCategories();
@@ -48,10 +95,12 @@ final class Setup
             ->where($db->quoteName('title') . ' = ' . $db->quote($groupTitle)))->loadResult();
         if (!$group) {
             $model = $factory->createModel('Group', 'Administrator', ['ignore_request' => true]);
-            if (!$model->save(['id'=>0,'context'=>$context,'title'=>$groupTitle,'state'=>1,'access'=>1,'language'=>'*','description'=>'','params'=>[]])) {
+            $table = $model->getTable();
+            $groupData = ['id'=>0,'context'=>$context,'title'=>$groupTitle,'state'=>1,'access'=>1,'language'=>'*','description'=>'','params'=>[]];
+            if (!$table->bind($groupData) || !$table->check() || !$table->store()) {
                 throw new \RuntimeException('Could not create Opera+ TV custom field group.');
             }
-            $group = (int) $model->getState('group.id');
+            $group = (int) $table->id;
         }
         if (!$group) throw new \RuntimeException('Missing Opera+ TV field group ID.');
 
@@ -75,10 +124,12 @@ final class Setup
             $model = $factory->createModel('Field', 'Administrator', ['ignore_request' => true]);
             $data = ['id'=>0,'context'=>$context,'group_id'=>$group,'name'=>$name,'title'=>'Video YouTube','label'=>'Video YouTube',
                 'type'=>'url','state'=>1,'access'=>1,'language'=>'*','required'=>0,'default_value'=>'','description'=>'',
-                'only_use_in_subform'=>0,'assigned_cat_ids'=>$categories,
-                'params'=>['display'=>0,'searchindex'=>0,'show_on'=>2],'fieldparams'=>[]];
-            if (!$model->save($data)) throw new \RuntimeException('Could not create Opera+ TV YouTube field.');
-            $fieldId = (int) $model->getState('field.id');
+                'only_use_in_subform'=>0,'params'=>['display'=>0,'searchindex'=>0,'show_on'=>2],'fieldparams'=>[]];
+            $table = $model->getTable();
+            if (!$table->bind($data) || !$table->check() || !$table->store()) {
+                throw new \RuntimeException('Could not create Opera+ TV YouTube field.');
+            }
+            $fieldId = (int) $table->id;
             if (!$fieldId) throw new \RuntimeException('Missing Opera+ TV field ID.');
         }
 
@@ -87,7 +138,12 @@ final class Setup
         try {
             $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__fields_categories'))
                 ->where($db->quoteName('field_id') . ' = ' . $fieldId))->execute();
-            foreach ($categories as $categoryId) $db->insertObject('#__fields_categories', (object)['field_id'=>$fieldId,'category_id'=>$categoryId]);
+            foreach ($categories as $categoryId) {
+                $query = $db->getQuery(true)->insert($db->quoteName('#__fields_categories'))
+                    ->columns([$db->quoteName('field_id'), $db->quoteName('category_id')])
+                    ->values($fieldId . ', ' . (int) $categoryId);
+                $db->setQuery($query)->execute();
+            }
 
             $assigned = $db->setQuery($db->getQuery(true)->select($db->quoteName('category_id'))
                 ->from($db->quoteName('#__fields_categories'))
