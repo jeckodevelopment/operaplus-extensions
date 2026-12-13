@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.4.3] — 2026-12-13 (Opera+ TV category association fix)
+
+- Repair existing Opera+ TV YouTube fields left by a partial setup, synchronize their configured category associations, verify the saved associations and log the underlying setup exception for administrators.
+
 ## [2.4.2] — 2026-12-13 (Opera+ TV)
 
 - Aggiunto il plugin contenuti Opera+ TV e il campo URL YouTube nativo, con player privacy-enhanced tramite segnaposto. Il campo è assegnato alle categorie configurate negli stili Opera+.

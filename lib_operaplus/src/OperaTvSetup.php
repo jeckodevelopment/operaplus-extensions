@@ -59,10 +59,18 @@ final class Setup
         $existing = $db->setQuery($db->getQuery(true)->select($db->quoteName(['id','context','type','group_id']))
             ->from($db->quoteName('#__fields'))->where($db->quoteName('name') . ' = ' . $db->quote($name)))->loadObject();
         if ($existing) {
-            if ($existing->context !== $context || $existing->type !== 'url' || (int) $existing->group_id !== $group) {
+            if ($existing->context !== $context || $existing->type !== 'url') {
                 throw new \RuntimeException('Conflicting Opera+ TV custom field: ' . $name);
             }
             $fieldId = (int) $existing->id;
+
+            // Recover a field left behind by a partial install: keep its ID,
+            // values and ACL, while restoring the Opera+ TV group.
+            if ((int) $existing->group_id !== $group) {
+                $db->setQuery($db->getQuery(true)->update($db->quoteName('#__fields'))
+                    ->set($db->quoteName('group_id') . ' = ' . $group)
+                    ->where($db->quoteName('id') . ' = ' . $fieldId))->execute();
+            }
         } else {
             $model = $factory->createModel('Field', 'Administrator', ['ignore_request' => true]);
             $data = ['id'=>0,'context'=>$context,'group_id'=>$group,'name'=>$name,'title'=>'Video YouTube','label'=>'Video YouTube',
@@ -80,6 +88,19 @@ final class Setup
             $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__fields_categories'))
                 ->where($db->quoteName('field_id') . ' = ' . $fieldId))->execute();
             foreach ($categories as $categoryId) $db->insertObject('#__fields_categories', (object)['field_id'=>$fieldId,'category_id'=>$categoryId]);
+
+            $assigned = $db->setQuery($db->getQuery(true)->select($db->quoteName('category_id'))
+                ->from($db->quoteName('#__fields_categories'))
+                ->where($db->quoteName('field_id') . ' = ' . $fieldId)
+                ->order($db->quoteName('category_id')))->loadColumn();
+            $expected = $categories;
+            sort($expected);
+            $assigned = array_map('intval', $assigned);
+            sort($assigned);
+            if ($assigned !== $expected) {
+                throw new \RuntimeException('Opera+ TV category association verification failed for field ' . $fieldId . '.');
+            }
+
             $db->transactionCommit();
         } catch (\Throwable $error) {
             $db->transactionRollback();
