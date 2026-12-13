@@ -60,6 +60,12 @@ for ((i=${#packages[@]}-1;i>=0;i--)); do
 done
 echo "All fifteen extensions installed, reinstalled and removed using Joomla's native installer."
 
+# Exercise the Opera+ TV installer with an explicitly configured category.
+category_id="$(db "SELECT id FROM ci_categories WHERE extension='com_content' AND published=1 ORDER BY id LIMIT 1")"
+[[ "$category_id" =~ ^[0-9]+$ ]]
+db "DELETE FROM ci_template_styles WHERE template='operaplus' AND title='CI Opera+ TV category setup'"
+db "INSERT INTO ci_template_styles (template, client_id, home, title, params) VALUES ('operaplus', 0, 0, 'CI Opera+ TV category setup', '{\"presentationMode\":\"standard\",\"operaTvCategory\":${category_id}}')"
+
 # Test the cumulative package separately from the individual extensions.
 version="$(cat VERSION)"
 bundle="$root/dist/pkg_operaplus-$version.zip"
@@ -71,7 +77,11 @@ for i in "${!packages[@]}"; do
   [[ "$id" =~ ^[0-9]+$ ]]
   test "$(db "SELECT package_id FROM ci_extensions WHERE extension_id=$id")" = "$pkg_id"
 done
+tv_field_id="$(db "SELECT id FROM ci_fields WHERE name='opera-tv-youtube' AND context='com_content.article'")"
+[[ "$tv_field_id" =~ ^[0-9]+$ ]]
+test "$(db "SELECT COUNT(*) FROM ci_fields_categories WHERE field_id=$tv_field_id AND category_id=$category_id")" = 1
 test -f "$JOOMLA_ROOT/media/mod_operaplus_atlas/css/atlas.css"
 (cd "$JOOMLA_ROOT" && php cli/joomla.php extension:remove "$pkg_id" --no-interaction)
 for i in "${!packages[@]}"; do test -z "$(id_for "$i")"; done
-echo "Cumulative package installed with all fifteen children and removed cleanly."
+db "DELETE FROM ci_template_styles WHERE template='operaplus' AND title='CI Opera+ TV category setup'"
+echo "Cumulative package installed with all fifteen children, Opera+ TV category field association verified and removed cleanly."
