@@ -60,7 +60,7 @@ final class Setup
             ->from($db->quoteName('#__fields'))->where($db->quoteName('name') . ' = ' . $db->quote($name)))->loadObject();
         if ($existing) {
             if ($existing->context !== $context || $existing->type !== 'url') {
-                throw new RuntimeException('Conflicting Opera+ TV custom field: ' . $name);
+                throw new \RuntimeException('Conflicting Opera+ TV custom field: ' . $name);
             }
             $fieldId = (int) $existing->id;
 
@@ -98,7 +98,7 @@ final class Setup
             $assigned = array_map('intval', $assigned);
             sort($assigned);
             if ($assigned !== $expected) {
-                throw new RuntimeException('Opera+ TV category association verification failed for field ' . $fieldId . '.');
+                throw new \RuntimeException('Opera+ TV category association verification failed for field ' . $fieldId . '.');
             }
 
             $db->transactionCommit();
