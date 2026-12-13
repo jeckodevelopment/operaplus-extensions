@@ -33,6 +33,34 @@ final class Setup
         return array_map('intval', $valid);
     }
 
+
+    /**
+     * Return a bounded diagnostic for administrator logs without exposing raw
+     * database messages, server paths or arbitrary exception text.
+     */
+    public static function diagnosticSummary(\Throwable $error): string
+    {
+        if ($error instanceof \Error) {
+            $message = $error->getMessage();
+
+            if (preg_match('/^Call to undefined method ([\\\\A-Za-z0-9_]+)::([A-Za-z_][A-Za-z0-9_]*)\\(\\)$/', $message, $matches)) {
+                return 'undefined method ' . $matches[1] . '::' . $matches[2];
+            }
+
+            if (preg_match('/^Class "([\\\\A-Za-z0-9_]+)" not found$/', $message, $matches)) {
+                return 'missing class ' . $matches[1];
+            }
+
+            if (preg_match('/^Call to undefined function ([\\\\A-Za-z0-9_]+)$/', $message, $matches)) {
+                return 'undefined function ' . $matches[1];
+            }
+
+            return 'PHP Error at ' . basename($error->getFile()) . ':' . $error->getLine();
+        }
+
+        return 'exception type ' . get_class($error);
+    }
+
     public static function install(): bool
     {
         $categories = self::configuredCategories();
