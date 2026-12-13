@@ -69,7 +69,19 @@ db "INSERT INTO ci_template_styles (template, client_id, home, title, params) VA
 # Test the cumulative package separately from the individual extensions.
 version="$(cat VERSION)"
 bundle="$root/dist/pkg_operaplus-$version.zip"
-(cd "$JOOMLA_ROOT" && php cli/joomla.php extension:install --no-interaction --path="$bundle")
+baseline_bundle="$root/dist/pkg_operaplus-2.4.3-baseline.zip"
+python3 - "$bundle" "$baseline_bundle" <<'PYBASE'
+from zipfile import ZipFile, ZIP_DEFLATED
+import sys
+source, target = sys.argv[1:3]
+with ZipFile(source) as incoming, ZipFile(target, "w", ZIP_DEFLATED) as outgoing:
+    for item in incoming.infolist():
+        payload = incoming.read(item.filename)
+        if item.filename == "pkg_operaplus.xml":
+            payload = payload.replace(b"<version>2.4.4</version>", b"<version>2.4.3</version>")
+        outgoing.writestr(item, payload)
+PYBASE
+(cd "$JOOMLA_ROOT" && php cli/joomla.php extension:install --no-interaction --path="$baseline_bundle")
 pkg_id="$(db "SELECT extension_id FROM ci_extensions WHERE element='pkg_operaplus' AND type='package'")"
 [[ "$pkg_id" =~ ^[0-9]+$ ]]
 echo "Cumulative package installed as $pkg_id; configured Opera+ TV category is $category_id"
@@ -84,7 +96,6 @@ echo "Opera+ TV field ID: ${tv_field_id:-missing}; assigned categories: $(db "SE
 test "$(db "SELECT COUNT(*) FROM ci_fields_categories WHERE field_id=$tv_field_id AND category_id=$category_id")" = 1
 # Simulate an upgrade from 2.4.3 and a field left in the exact partial
 # state reported: field exists, but its category association is missing.
-db "UPDATE ci_extensions SET manifest_cache=REPLACE(manifest_cache, '2.4.4', '2.4.3') WHERE extension_id=$pkg_id OR package_id=$pkg_id"
 db "DELETE FROM ci_fields_categories WHERE field_id=$tv_field_id"
 (cd "$JOOMLA_ROOT" && php cli/joomla.php extension:install --no-interaction --path="$bundle")
 tv_field_after="$(db "SELECT id FROM ci_fields WHERE name='opera-tv-youtube' AND context='com_content.article'")"
