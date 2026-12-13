@@ -35,13 +35,18 @@ return new class implements InstallerScriptInterface {
                     if ($app->isClient('administrator')) $app->enqueueMessage($message, 'notice');
                 }
             } catch (\Throwable $setupError) {
+                $diagnostic = \OperaPlus\OperaTv\Setup::diagnosticSummary($setupError);
                 Log::add(
-                    'Opera+ TV field setup failed [OP-TV-SETUP-01]; ' . \OperaPlus\OperaTv\Setup::diagnosticSummary($setupError) . '.',
+                    'Opera+ TV field setup failed [OP-TV-SETUP-01]; ' . $diagnostic . '.',
                     Log::ERROR,
                     'jerror'
                 );
                 $app = \Joomla\CMS\Factory::getApplication();
-                if ($app->isClient('administrator')) $app->enqueueMessage('Opera+ TV: YouTube field setup incomplete; review the Joomla error log and update the package after configuring the category.', 'warning');
+                if ($app->isClient('administrator')) {
+                    $app->enqueueMessage('Opera+ TV: setup incomplete; diagnostic: ' . $diagnostic . '.', 'warning');
+                } elseif ($app->isClient('cli')) {
+                    fwrite(STDERR, 'Opera+ TV field setup failed [OP-TV-SETUP-01]; ' . $diagnostic . '.' . PHP_EOL);
+                }
             }
             try {
                 if (!\OperaPlus\EditorialBox\Setup::install()) {
