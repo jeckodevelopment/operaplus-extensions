@@ -72,12 +72,14 @@ bundle="$root/dist/pkg_operaplus-$version.zip"
 (cd "$JOOMLA_ROOT" && php cli/joomla.php extension:install --no-interaction --path="$bundle")
 pkg_id="$(db "SELECT extension_id FROM ci_extensions WHERE element='pkg_operaplus' AND type='package'")"
 [[ "$pkg_id" =~ ^[0-9]+$ ]]
+echo "Cumulative package installed as $pkg_id; configured Opera+ TV category is $category_id"
 for i in "${!packages[@]}"; do
   id="$(id_for "$i")"
   [[ "$id" =~ ^[0-9]+$ ]]
   test "$(db "SELECT package_id FROM ci_extensions WHERE extension_id=$id")" = "$pkg_id"
 done
 tv_field_id="$(db "SELECT id FROM ci_fields WHERE name='opera-tv-youtube' AND context='com_content.article'")"
+echo "Opera+ TV field ID: ${tv_field_id:-missing}; assigned categories: $(db "SELECT GROUP_CONCAT(category_id ORDER BY category_id) FROM ci_fields_categories WHERE field_id=COALESCE(NULLIF('$tv_field_id',''),0)")"
 [[ "$tv_field_id" =~ ^[0-9]+$ ]]
 test "$(db "SELECT COUNT(*) FROM ci_fields_categories WHERE field_id=$tv_field_id AND category_id=$category_id")" = 1
 # Re-run package setup against a field left in the exact partial state reported:
