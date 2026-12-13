@@ -115,7 +115,12 @@ final class Setup
         try {
             $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__fields_categories'))
                 ->where($db->quoteName('field_id') . ' = ' . $fieldId))->execute();
-            foreach ($categories as $categoryId) $db->insertObject('#__fields_categories', (object)['field_id'=>$fieldId,'category_id'=>$categoryId]);
+            foreach ($categories as $categoryId) {
+                $query = $db->getQuery(true)->insert($db->quoteName('#__fields_categories'))
+                    ->columns([$db->quoteName('field_id'), $db->quoteName('category_id')])
+                    ->values($fieldId . ', ' . (int) $categoryId);
+                $db->setQuery($query)->execute();
+            }
 
             $assigned = $db->setQuery($db->getQuery(true)->select($db->quoteName('category_id'))
                 ->from($db->quoteName('#__fields_categories'))
