@@ -29,7 +29,7 @@ final class Setup
             ->from($db->quoteName('#__categories'))
             ->where($db->quoteName('extension') . ' = ' . $db->quote('com_content'))
             ->where($db->quoteName('published') . ' IN (0,1)')
-            ->whereIn($db->quoteName('id'), array_values($ids)))->loadColumn();
+            ->where($db->quoteName('id') . ' IN (' . implode(',', array_map('intval', array_values($ids))) . ')'))->loadColumn();
         return array_map('intval', $valid);
     }
 
