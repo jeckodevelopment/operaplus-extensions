@@ -95,10 +95,12 @@ final class Setup
             ->where($db->quoteName('title') . ' = ' . $db->quote($groupTitle)))->loadResult();
         if (!$group) {
             $model = $factory->createModel('Group', 'Administrator', ['ignore_request' => true]);
-            if (!$model->save(['id'=>0,'context'=>$context,'title'=>$groupTitle,'state'=>1,'access'=>1,'language'=>'*','description'=>'','params'=>[]])) {
+            $table = $model->getTable();
+            $groupData = ['id'=>0,'context'=>$context,'title'=>$groupTitle,'state'=>1,'access'=>1,'language'=>'*','description'=>'','params'=>[]];
+            if (!$table->bind($groupData) || !$table->check() || !$table->store()) {
                 throw new \RuntimeException('Could not create Opera+ TV custom field group.');
             }
-            $group = (int) $model->getState('group.id');
+            $group = (int) $table->id;
         }
         if (!$group) throw new \RuntimeException('Missing Opera+ TV field group ID.');
 
@@ -122,10 +124,12 @@ final class Setup
             $model = $factory->createModel('Field', 'Administrator', ['ignore_request' => true]);
             $data = ['id'=>0,'context'=>$context,'group_id'=>$group,'name'=>$name,'title'=>'Video YouTube','label'=>'Video YouTube',
                 'type'=>'url','state'=>1,'access'=>1,'language'=>'*','required'=>0,'default_value'=>'','description'=>'',
-                'only_use_in_subform'=>0,'assigned_cat_ids'=>$categories,
-                'params'=>['display'=>0,'searchindex'=>0,'show_on'=>2],'fieldparams'=>[]];
-            if (!$model->save($data)) throw new \RuntimeException('Could not create Opera+ TV YouTube field.');
-            $fieldId = (int) $model->getState('field.id');
+                'only_use_in_subform'=>0,'params'=>['display'=>0,'searchindex'=>0,'show_on'=>2],'fieldparams'=>[]];
+            $table = $model->getTable();
+            if (!$table->bind($data) || !$table->check() || !$table->store()) {
+                throw new \RuntimeException('Could not create Opera+ TV YouTube field.');
+            }
+            $fieldId = (int) $table->id;
             if (!$fieldId) throw new \RuntimeException('Missing Opera+ TV field ID.');
         }
 
