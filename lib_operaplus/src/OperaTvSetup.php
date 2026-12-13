@@ -1,0 +1,90 @@
+<?php
+declare(strict_types=1);
+
+namespace OperaPlus\OperaTv;
+
+defined('_JEXEC') or die;
+
+use Joomla\CMS\Factory;
+use Joomla\Database\DatabaseInterface;
+use Joomla\Registry\Registry;
+
+final class Setup
+{
+    private static function configuredCategories(): array
+    {
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $styles = $db->setQuery($db->getQuery(true)->select($db->quoteName('params'))
+            ->from($db->quoteName('#__template_styles'))
+            ->where($db->quoteName('template') . ' = ' . $db->quote('operaplus'))
+            ->where($db->quoteName('client_id') . ' = 0'))->loadColumn();
+        $ids = [];
+        foreach ($styles as $params) {
+            $id = (int) (new Registry((string) $params))->get('operaTvCategory', 0);
+            if ($id > 0) $ids[$id] = $id;
+        }
+        if (!$ids) return [];
+        $valid = $db->setQuery($db->getQuery(true)->select($db->quoteName('id'))
+            ->from($db->quoteName('#__categories'))
+            ->where($db->quoteName('extension') . ' = ' . $db->quote('com_content'))
+            ->where($db->quoteName('published') . ' IN (0,1)')
+            ->whereIn($db->quoteName('id'), array_values($ids)))->loadColumn();
+        return array_map('intval', $valid);
+    }
+
+    public static function install(): bool
+    {
+        $categories = self::configuredCategories();
+        if (!$categories) return false;
+        $app = Factory::getApplication();
+        $db = Factory::getContainer()->get(DatabaseInterface::class);
+        $factory = $app->bootComponent('com_fields')->getMVCFactory();
+        $context = 'com_content.article';
+        $groupTitle = 'Opera+ TV';
+        $group = (int) $db->setQuery($db->getQuery(true)->select($db->quoteName('id'))
+            ->from($db->quoteName('#__fields_groups'))
+            ->where($db->quoteName('context') . ' = ' . $db->quote($context))
+            ->where($db->quoteName('title') . ' = ' . $db->quote($groupTitle)))->loadResult();
+        if (!$group) {
+            $model = $factory->createModel('Group', 'Administrator', ['ignore_request' => true]);
+            if (!$model->save(['id'=>0,'context'=>$context,'title'=>$groupTitle,'state'=>1,'access'=>1,'language'=>'*','description'=>'','params'=>[]])) {
+                throw new \RuntimeException('Could not create Opera+ TV custom field group.');
+            }
+            $group = (int) $model->getState('group.id');
+        }
+        if (!$group) throw new \RuntimeException('Missing Opera+ TV field group ID.');
+
+        $name = 'opera-tv-youtube';
+        $existing = $db->setQuery($db->getQuery(true)->select($db->quoteName(['id','context','type','group_id']))
+            ->from($db->quoteName('#__fields'))->where($db->quoteName('name') . ' = ' . $db->quote($name)))->loadObject();
+        if ($existing) {
+            if ($existing->context !== $context || $existing->type !== 'url' || (int) $existing->group_id !== $group) {
+                throw new \RuntimeException('Conflicting Opera+ TV custom field: ' . $name);
+            }
+            $fieldId = (int) $existing->id;
+        } else {
+            $model = $factory->createModel('Field', 'Administrator', ['ignore_request' => true]);
+            $data = ['id'=>0,'context'=>$context,'group_id'=>$group,'name'=>$name,'title'=>'Video YouTube','label'=>'Video YouTube',
+                'type'=>'url','state'=>1,'access'=>1,'language'=>'*','required'=>0,'default_value'=>'','description'=>'',
+                'only_use_in_subform'=>0,'assigned_cat_ids'=>$categories,
+                'params'=>['display'=>0,'searchindex'=>0,'show_on'=>2],'fieldparams'=>[]];
+            if (!$model->save($data)) throw new \RuntimeException('Could not create Opera+ TV YouTube field.');
+            $fieldId = (int) $model->getState('field.id');
+            if (!$fieldId) throw new \RuntimeException('Missing Opera+ TV field ID.');
+        }
+
+        // Restrict only this field to selected TV categories; keep its values and ACL.
+        $db->transactionStart();
+        try {
+            $db->setQuery($db->getQuery(true)->delete($db->quoteName('#__fields_categories'))
+                ->where($db->quoteName('field_id') . ' = ' . $fieldId))->execute();
+            foreach ($categories as $categoryId) $db->insertObject('#__fields_categories', (object)['field_id'=>$fieldId,'category_id'=>$categoryId]);
+            $db->transactionCommit();
+        } catch (\Throwable $error) {
+            $db->transactionRollback();
+            throw $error;
+        }
+        \Joomla\Component\Fields\Administrator\Helper\FieldsHelper::clearFieldsCache();
+        return true;
+    }
+}

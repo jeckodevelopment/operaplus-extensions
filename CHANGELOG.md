@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.4.2] — 2026-12-13 (Opera+ TV)
+
+- Aggiunto il plugin contenuti Opera+ TV e il campo URL YouTube nativo, con player privacy-enhanced tramite segnaposto. Il campo è assegnato alle categorie configurate negli stili Opera+.
+
 ## 2.4.1 — 2026-12-11 (candidate, not published)
 
 - Security review: harden gallery access, uploads and diagnostics; editorial field permissions, URL and rendering boundaries; Atlas cache and sitemap resource controls.
