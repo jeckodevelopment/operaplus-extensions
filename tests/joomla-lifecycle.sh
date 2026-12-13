@@ -80,6 +80,13 @@ done
 tv_field_id="$(db "SELECT id FROM ci_fields WHERE name='opera-tv-youtube' AND context='com_content.article'")"
 [[ "$tv_field_id" =~ ^[0-9]+$ ]]
 test "$(db "SELECT COUNT(*) FROM ci_fields_categories WHERE field_id=$tv_field_id AND category_id=$category_id")" = 1
+# Re-run package setup against a field left in the exact partial state reported:
+# field exists, but its category association is missing.
+db "DELETE FROM ci_fields_categories WHERE field_id=$tv_field_id"
+(cd "$JOOMLA_ROOT" && php cli/joomla.php extension:install --no-interaction --path="$bundle")
+tv_field_after="$(db "SELECT id FROM ci_fields WHERE name='opera-tv-youtube' AND context='com_content.article'")"
+test "$tv_field_after" = "$tv_field_id"
+test "$(db "SELECT COUNT(*) FROM ci_fields_categories WHERE field_id=$tv_field_id AND category_id=$category_id")" = 1
 test -f "$JOOMLA_ROOT/media/mod_operaplus_atlas/css/atlas.css"
 (cd "$JOOMLA_ROOT" && php cli/joomla.php extension:remove "$pkg_id" --no-interaction)
 for i in "${!packages[@]}"; do test -z "$(id_for "$i")"; done
