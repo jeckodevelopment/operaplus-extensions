@@ -92,6 +92,7 @@ for i in "${!packages[@]}"; do
 done
 tv_field_id="$(db "SELECT id FROM ci_fields WHERE name='opera-tv-youtube' AND context='com_content.article'")"
 echo "Opera+ TV field ID: ${tv_field_id:-missing}; assigned categories: $(db "SELECT GROUP_CONCAT(category_id ORDER BY category_id) FROM ci_fields_categories WHERE field_id=COALESCE(NULLIF('$tv_field_id',''),0)")"
+find "$JOOMLA_ROOT" -path '*/logs/*' -type f -exec grep -H 'OP-TV-SETUP-01' {} + || true
 [[ "$tv_field_id" =~ ^[0-9]+$ ]]
 test "$(db "SELECT COUNT(*) FROM ci_fields_categories WHERE field_id=$tv_field_id AND category_id=$category_id")" = 1
 # Simulate an upgrade from 2.4.3 and a field left in the exact partial
