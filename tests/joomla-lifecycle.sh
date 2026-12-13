@@ -87,6 +87,9 @@ test "$(db "SELECT COUNT(*) FROM ci_fields_categories WHERE field_id=$tv_field_i
 db "DELETE FROM ci_fields_categories WHERE field_id=$tv_field_id"
 (cd "$JOOMLA_ROOT" && php cli/joomla.php extension:install --no-interaction --path="$bundle")
 tv_field_after="$(db "SELECT id FROM ci_fields WHERE name='opera-tv-youtube' AND context='com_content.article'")"
+tv_categories_after="$(db "SELECT GROUP_CONCAT(category_id ORDER BY category_id) FROM ci_fields_categories WHERE field_id=$tv_field_id")"
+echo "Opera+ TV retry result: field=${tv_field_after:-missing}; assigned categories: ${tv_categories_after:-none}"
+find "$JOOMLA_ROOT" -path '*/logs/*' -type f -exec grep -H 'OP-TV-SETUP-01' {} + || true
 test "$tv_field_after" = "$tv_field_id"
 test "$(db "SELECT COUNT(*) FROM ci_fields_categories WHERE field_id=$tv_field_id AND category_id=$category_id")" = 1
 test -f "$JOOMLA_ROOT/media/mod_operaplus_atlas/css/atlas.css"
