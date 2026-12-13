@@ -82,8 +82,9 @@ tv_field_id="$(db "SELECT id FROM ci_fields WHERE name='opera-tv-youtube' AND co
 echo "Opera+ TV field ID: ${tv_field_id:-missing}; assigned categories: $(db "SELECT GROUP_CONCAT(category_id ORDER BY category_id) FROM ci_fields_categories WHERE field_id=COALESCE(NULLIF('$tv_field_id',''),0)")"
 [[ "$tv_field_id" =~ ^[0-9]+$ ]]
 test "$(db "SELECT COUNT(*) FROM ci_fields_categories WHERE field_id=$tv_field_id AND category_id=$category_id")" = 1
-# Re-run package setup against a field left in the exact partial state reported:
-# field exists, but its category association is missing.
+# Simulate an upgrade from 2.4.3 and a field left in the exact partial
+# state reported: field exists, but its category association is missing.
+db "UPDATE ci_extensions SET manifest_cache=REPLACE(manifest_cache, '2.4.4', '2.4.3') WHERE extension_id=$pkg_id OR package_id=$pkg_id"
 db "DELETE FROM ci_fields_categories WHERE field_id=$tv_field_id"
 (cd "$JOOMLA_ROOT" && php cli/joomla.php extension:install --no-interaction --path="$bundle")
 tv_field_after="$(db "SELECT id FROM ci_fields WHERE name='opera-tv-youtube' AND context='com_content.article'")"
