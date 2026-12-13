@@ -20,8 +20,9 @@ final class Setup
             ->where($db->quoteName('client_id') . ' = 0'))->loadColumn();
         $ids = [];
         foreach ($styles as $params) {
-            $id = (int) (new Registry((string) $params))->get('operaTvCategory', 0);
-            if ($id > 0) $ids[$id] = $id;
+            $styleParams = new Registry((string) $params);
+            $id = (int) $styleParams->get('operaTvCategory', 0);
+            if ($id > 0 && $styleParams->get('presentationMode', 'standard') === 'standard') $ids[$id] = $id;
         }
         if (!$ids) return [];
         $valid = $db->setQuery($db->getQuery(true)->select($db->quoteName('id'))

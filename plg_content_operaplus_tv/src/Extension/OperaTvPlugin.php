@@ -23,8 +23,10 @@ final class OperaTvPlugin extends CMSPlugin implements SubscriberInterface
             && $app->getInput()->getCmd('option') === 'com_content' && $app->getInput()->getCmd('view') === 'article'
             && $event->getParams()->get('access-view', false) && !$event->getParams()->get('intro_only')
             && (int) ($item->id ?? 0) > 0 && $app->getDocument()->getType() === 'html';
-        $categoryId = (int) $app->getTemplate(true)->params->get('operaTvCategory', 0);
-        if (!$fullArticle || $categoryId < 1 || (int) ($item->catid ?? 0) !== $categoryId) {
+        $styleParams = $app->getTemplate(true)->params;
+        $categoryId = (int) $styleParams->get('operaTvCategory', 0);
+        if (!$fullArticle || $styleParams->get('presentationMode', 'standard') !== 'standard'
+            || $categoryId < 1 || (int) ($item->catid ?? 0) !== $categoryId) {
             $item->text = str_replace(self::MARKER, '', $item->text);
             if (isset($item->introtext) && is_string($item->introtext)) $item->introtext = str_replace(self::MARKER, '', $item->introtext);
             return;
