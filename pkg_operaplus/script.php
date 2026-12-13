@@ -36,7 +36,7 @@ return new class implements InstallerScriptInterface {
                 }
             } catch (\Throwable $setupError) {
                 Log::add(
-                    'Opera+ TV field setup failed [OP-TV-SETUP-01]: ' . get_class($setupError) . ': ' . $setupError->getMessage(),
+                    'Opera+ TV field setup failed [OP-TV-SETUP-01]; exception type: ' . get_class($setupError) . '. Check the configured category and database availability.',
                     Log::ERROR,
                     'jerror'
                 );
