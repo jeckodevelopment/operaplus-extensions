@@ -30,13 +30,14 @@ $index = [
     'production:old' => production('old', [recital('2026-12-31')]),
 ];
 $today = new DateTimeImmutable('2027-01-01', new DateTimeZone('Europe/Rome'));
-$all = OperaPlusAtlasUpcoming::select($index, $today, 30, 24, '', '', true);
+$all = OperaPlusAtlasUpcoming::select($index, $today, 30, 24);
 check(count($all) === 3, 'One row per production and no past/invalid data');
 check($all[0]['ref'] === 'production:p' && $all[0]['image'] === null, 'Known time first; program has no arbitrary cover');
-$filtered = OperaPlusAtlasUpcoming::select($index, $today, 30, 24, 'piemonte', 'torino', true);
+$filtered = OperaPlusAtlasUpcoming::select($index, $today, 30, 24, 'piemonte', 'torino');
 check($filtered[2]['ref'] === 'production:g' && $filtered[2]['date'] === '2027-01-02', 'Filter before deduplication');
 check($filtered[2]['image'] === $cover, 'Canonical work artwork reused');
-check(OperaPlusAtlasUpcoming::select($index, $today, 1, 1)[0]['image'] === null, 'Outside host scope artwork omitted');
+$cards = OperaPlusAtlasUpcoming::select($index, $today, 1, 24);
+check($cards[1]['image'] === $cover && $cards[2]['image'] === $cover, 'Canonical covers are selected by default without a request-host flag');
 check(count(OperaPlusAtlasUpcoming::select($index, $today, 1, 24, '', 'Torino')) === 2, 'Inclusive date range');
 check(OperaPlusAtlasUpcoming::select([], $today, 30, 4) === [], 'Unavailable index fails closed');
 echo "Upcoming module selection tests passed\n";

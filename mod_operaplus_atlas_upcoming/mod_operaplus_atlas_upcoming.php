@@ -3,7 +3,6 @@ defined('_JEXEC') or die;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Helper\ModuleHelper;
-use Joomla\CMS\Uri\Uri;
 use OperaPlus\Atlas\Index;
 
 require_once __DIR__ . '/helper.php';
@@ -18,8 +17,7 @@ if (is_file($library)) {
         (int) $params->get('days', 30),
         (int) $params->get('limit', 4),
         (string) $params->get('region', ''),
-        (string) $params->get('city', ''),
-        strtolower(Uri::getInstance()->getHost()) === 'opera.plus'
+        (string) $params->get('city', '')
     );
 }
 $module->showtitle = 0;
