@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.5.0] — 2026-12-17 (Upcoming Atlas performances)
+
+- New Joomla module Opera+ Atlas – Prossimamente in scena: automatic upcoming productions, date and geographic filters, configurable grid and sidebar list, canonical production links, shared validated index/cache and exact opera artwork.
+- Compact rounded cards, neutral theme-aware surfaces and transparent outer background. Composite programmes remain single entries and missing covers use a neutral placeholder.
+- Site operator confirmed visual acceptance of PR #85 and authorized stable publication on 17 December 2026. Includes PRs #82–85 and the deployed Atlas schedule integration #1078.
+
 ## [2.4.7] — 2026-12-17 (Atlas entity labels)
 
 - Display the linked entity type above Atlas card titles: Opera, Compositore, Produzione, Teatro or Festival (localized). Existing styling, images, titles, links and editorial associations remain unchanged.
