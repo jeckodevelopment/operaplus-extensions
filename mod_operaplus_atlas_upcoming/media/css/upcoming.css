@@ -34,3 +34,21 @@
 .op-upcoming-empty{margin:0;font-size:.9rem}
 @container(max-width:620px){.op-upcoming-grid.op-upcoming-cols-3,.op-upcoming-grid.op-upcoming-cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container(max-width:300px){.op-upcoming-grid.op-upcoming-cols-2,.op-upcoming-grid.op-upcoming-cols-3,.op-upcoming-grid.op-upcoming-cols-4{grid-template-columns:minmax(0,1fr)}.op-upcoming-list .op-upcoming-card{grid-template-columns:minmax(0,3.5rem) minmax(0,1fr)}.op-upcoming-footer::before{display:none}}
+
+/* Compact editorial grid: do not enlarge covers to the full column width on
+   wide homepage placements. The sidebar list keeps its original dimensions. */
+.op-upcoming--grid{margin-block-start:1.5rem;padding:1rem 1.15rem}
+.op-upcoming--grid .op-upcoming-header{margin-bottom:.75rem}
+.op-upcoming--grid .op-upcoming-header .op-upcoming-heading{font-size:clamp(1.25rem,3cqi,1.7rem);line-height:1.18}
+.op-upcoming--grid .op-upcoming-header .op-upcoming-kicker{font-size:.68rem}
+.op-upcoming--grid .op-upcoming-items{gap:clamp(.65rem,2cqi,1.25rem)}
+.op-upcoming--grid .op-upcoming-card{gap:.4rem}
+.op-upcoming--grid .op-upcoming-art{width:min(100%,150px);aspect-ratio:3/4;align-self:start}
+.op-upcoming--grid .op-upcoming-art .op-upcoming-placeholder{font-size:1rem}
+.op-upcoming--grid .op-upcoming-copy{gap:.12rem}
+.op-upcoming--grid .op-upcoming-title{font-size:clamp(1rem,2cqi,1.2rem);line-height:1.2}
+.op-upcoming--grid .op-upcoming-composer{font-size:.78rem;line-height:1.4}
+.op-upcoming--grid .op-upcoming-meta{font-size:.75rem;line-height:1.4;padding-top:.35rem}
+.op-upcoming--grid .op-upcoming-meta::before{margin-bottom:.3rem}
+.op-upcoming--grid .op-upcoming-footer{margin-top:.75rem}
+.op-upcoming--grid .op-upcoming-footer a,.op-upcoming--grid .op-upcoming-footer a:visited{font-size:.9rem}
