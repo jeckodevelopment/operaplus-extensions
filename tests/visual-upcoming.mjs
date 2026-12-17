@@ -13,7 +13,12 @@ try {
       const data = await page.evaluate(() => ({
         overflow:document.documentElement.scrollWidth>innerWidth,
         gridColumns:getComputedStyle(document.querySelector('[data-case="grid"] .op-upcoming-items')).gridTemplateColumns.split(' ').length,
-        headings:[...document.querySelectorAll('.op-upcoming-heading')].map(e=>parseFloat(getComputedStyle(e).fontSize)),
+        headings:[...document.querySelectorAll('.op-upcoming--list .op-upcoming-heading')].map(e=>parseFloat(getComputedStyle(e).fontSize)),
+        gridHeading:parseFloat(getComputedStyle(document.querySelector('.op-upcoming--grid .op-upcoming-heading')).fontSize),
+        gridMargin:parseFloat(getComputedStyle(document.querySelector('.op-upcoming--grid')).marginBlockStart),
+        gridArt:[...document.querySelectorAll('.op-upcoming--grid .op-upcoming-art')].map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height})),
+        gridTitles:[...document.querySelectorAll('.op-upcoming--grid .op-upcoming-title')].map(e=>parseFloat(getComputedStyle(e).fontSize)),
+        listArt:document.querySelector('[data-case="list"] .op-upcoming-art').getBoundingClientRect().width,
         overflowing:[...document.querySelectorAll('.op-upcoming')].some(card=>[...card.querySelectorAll('.op-upcoming-card,.op-upcoming-copy,.op-upcoming-title,.op-upcoming-footer,.op-upcoming-heading')].some(e=>{
           const a=e.getBoundingClientRect(),b=card.getBoundingClientRect();
           return a.left<b.left-1 || a.right>b.right+1 || e.scrollWidth>e.clientWidth+1;
@@ -21,6 +26,11 @@ try {
       }));
       assert.ok(!data.overflow && !data.overflowing,'Module overflow at '+width);
       assert.equal(data.gridColumns,width===1200||width===768?4:2);
+      assert.ok(data.gridHeading>=20&&data.gridHeading<=27.3,'Grid heading must stay compact');
+      assert.ok(data.gridMargin>=24,'Grid must have breathing room above');
+      assert.ok(data.gridArt.every(a=>a.width<=150.1&&a.height<=200.1),'Grid artwork must not grow with the full column');
+      assert.ok(data.gridTitles.every(x=>x>=16&&x<=19.3),'Grid titles must remain compact');
+      assert.ok(data.listArt>=55&&data.listArt<=69,'Sidebar artwork dimensions must remain unchanged');
       assert.ok(data.headings.every(x=>x>=23&&x<=39),'Oversized module title');
       for (const mode of ['grid','list','narrow']) {
         const fixture=page.locator('[data-case="'+mode+'"]');

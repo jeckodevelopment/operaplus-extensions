@@ -8,7 +8,7 @@ $e = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SU
 $heading = trim((string) $params->get('heading', '')) ?: Text::_('MOD_OPERAPLUS_ATLAS_UPCOMING_HEADING');
 $cta = trim((string) $params->get('cta', '')) ?: Text::_('MOD_OPERAPLUS_ATLAS_UPCOMING_CTA');
 ?>
-<section class="op-upcoming" aria-label="<?php echo $e($heading); ?>">
+<section class="op-upcoming op-upcoming--<?php echo $e($layout); ?>" aria-label="<?php echo $e($heading); ?>">
     <header class="op-upcoming-header">
         <p class="op-upcoming-kicker">Opera+ Atlas</p>
         <h2 class="op-upcoming-heading"><?php echo $e($heading); ?></h2>
