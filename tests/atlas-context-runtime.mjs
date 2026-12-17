@@ -22,10 +22,12 @@ try {
   const first=await visit();assert.ok(first.ok(),'Public article did not render');
   assert.equal(await cards.count(),1);
   assert.equal(await headings.innerText(),'CI composer','Persisted primary must win');
+  assert.match(await cards.locator('.op-atlas-kicker').innerText(),/^(composer|compositore)$/i);
   assert.equal(await cards.locator('img').count(),0,'Stale remote image must be rejected');
   assert.equal(await cards.locator('.op-atlas-link').getAttribute('href'),'https://opera.plus/atlas/compositori/ci-composer/','Composer canonical link missing');
   primary('opera:ci-opera');await visit();
   assert.equal(await headings.innerText(),'CI opera');
+  assert.match(await cards.locator('.op-atlas-kicker').innerText(),/^opera$/i);
   assert.match(await cards.locator('img').getAttribute('src'),/^https:\/\/opera\.plus\/atlas\/assets\/images\/media\/[a-f0-9]{64}\.webp$/);
   assert.equal(await cards.locator('.op-atlas-credit').count(),0,'No duplicate visible credits');
   assert.equal(await cards.locator('.op-atlas-image a').count(),0,'Images must not be links');
@@ -49,6 +51,11 @@ try {
   config({mode:'manual',references:'opera:ci-opera'});await visit(0);assert.equal(await headings.innerText(),'CI opera');
   config({mode:'manual',references:'composer:ci-composer'});await visit(0);assert.equal(await headings.innerText(),'CI composer');
   assert.equal(await cards.locator('.op-atlas-link').getAttribute('href'),'https://opera.plus/atlas/compositori/ci-composer/');
+  for (const [ref,label] of [['theatre:ci-theatre',/^(theatre|teatro)$/i],['production:ci-production',/^(production|produzione)$/i],['festival:ci-festival',/^festival$/i]]) {
+    config({mode:'manual',references:ref});await visit(0);
+    assert.equal(await cards.count(),1);
+    assert.match(await cards.locator('.op-atlas-kicker').innerText(),label);
+  }
   config({mode:'manual',references:'opera:missing'});await visit(0);assert.equal(await cards.count(),0);
   config({mode:'manual',references:'opera:missing',hide_empty:0});await visit(0);assert.equal(await page.locator('.op-atlas-empty').count(),1);
   console.log('Native guest frontend: primary, show all, unrelated article, access, publication window, manual and empty states passed.');
