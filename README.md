@@ -19,7 +19,9 @@ Joomla 6 extensions for the Opera+ magazine. Development milestone 2.0.0 (unrele
 
 - Image Optimizer: optional Media Manager upload conversion for JPEG/PNG, WebP quality 90, maximum long edge 1920 px. Native Media Manager displays the outcome and reason for any skipped conversion. [Configuration and limitations](docs/IMAGE_OPTIMIZER.md).
 
-CI builds fourteen individual ZIP packages and one cumulative package. See [release and updates](docs/RELEASE.md). Use the cumulative package from the Releases page for normal installations. CI artifacts are for development testing.
+- Opera+ Atlas upcoming performances: automatic chronological grid or sidebar list, configurable in Joomla. See [Atlas integration](docs/ATLAS.md).
+
+CI builds sixteen individual ZIP packages and one cumulative package. See [release and updates](docs/RELEASE.md). Use the cumulative package from the Releases page for normal installations. CI artifacts are for development testing.
 
 ## 2.2.0 — development
 

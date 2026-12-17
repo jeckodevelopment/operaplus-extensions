@@ -43,7 +43,7 @@ test "$(db "SELECT package_id FROM ci_extensions WHERE extension_id=$sitemap_id"
 # Keep unrelated editor runtime tests isolated from this opt-in plugin.
 db "UPDATE ci_extensions SET enabled=0 WHERE extension_id=$sitemap_id"
 test "$(db "SELECT extension_id FROM ci_extensions WHERE element='pkg_operaplus' AND type='package'")" = "$package"
-test "$(db "SELECT COUNT(*) FROM ci_extensions WHERE package_id=$package AND JSON_UNQUOTE(JSON_EXTRACT(manifest_cache,'$.version'))='$version'")" = 15
+test "$(db "SELECT COUNT(*) FROM ci_extensions WHERE package_id=$package AND JSON_UNQUOTE(JSON_EXTRACT(manifest_cache,'$.version'))='$version'")" = 16
 test "$(db "SELECT field_id,item_id,value FROM ci_fields_values WHERE item_id='$article' ORDER BY field_id,value")" = "$before"
 test "$(db "SELECT params FROM ci_modules WHERE id=$module")" = "$settings"
 test "$(db "SELECT COUNT(*) FROM ci_modules_menu WHERE moduleid=$module AND menuid=0")" = 1

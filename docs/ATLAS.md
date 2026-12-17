@@ -41,3 +41,12 @@ On 29 November 2026 the site operator reported all eight production checks passe
 The module prefers the exact locally published Atlas work cover for opera links, with the verified composer portrait as fallback. Editorial covers carry `usage_scope: opera_plus` and are rendered only on that hostname. Theatre links use exact verified local venue photography when available; other entities retain their existing behavior. Covers use a 3:4 display area, venue photographs 4:3, both contained without cropping or blending. Existing associations, links, cache and Atlas credit pages remain unchanged.
 
 Production links inherit the artwork of their single canonical opera via `work_ids` in the same validated index, including its scope and fallback. The production's own link, title and ID stay unchanged. Multi-work or unresolved programmes do not select an arbitrary cover. No duplicate images or additional requests are introduced.
+
+
+## Upcoming performances module
+
+Install the cumulative preview package, then create a site module of type **Opera+ Atlas – Prossimamente in scena**. Assign its position and menu items. The module renders its own section heading (customizable) rather than Joomla module chrome. Defaults: grid, four columns, four productions, 30 calendar days including today. For sidebar use the vertical list and choose a limit. Optional exact Atlas region and municipality filters are applied before deduplication. No editorial fields or manual dates are required. The link text is configurable and the link points to the canonical In scena page.
+
+Uses the same validated local index and one-hour shared cache as the existing module, with the existing retry cooldown. Older indexes without schedule arrays produce an empty state; no extra remote request is introduced. Grouped productions appear once with their next qualifying recital; composite programmes remain a single production. Only an exact canonical opera cover with the existing usage scope is rendered on opera.plus; no composer portrait or arbitrary component cover is substituted. Missing artwork uses a neutral text placeholder. Module and assets are scoped; no template override or existing Atlas context module change.
+
+Manual acceptance pending: real Joomla installation, grid and list in Magazine and institutional positions, configuration and navigation, narrow layouts, date rollover, missing covers and empty catalogue. The preview retains the current development manifest version; stable release is a separate approved step.

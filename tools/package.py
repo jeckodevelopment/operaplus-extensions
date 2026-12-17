@@ -1,4 +1,4 @@
-"""Build fifteen individual packages and the cumulative Joomla package."""
+"""Build sixteen individual packages and the cumulative Joomla package."""
 from pathlib import Path
 from datetime import date
 import hashlib
@@ -41,6 +41,7 @@ def verify_archive(path):
 
 packages = {"lib_operaplus": "operaplus.xml",
             "mod_operaplus_atlas": "mod_operaplus_atlas.xml",
+            "mod_operaplus_atlas_upcoming": "mod_operaplus_atlas_upcoming.xml",
             "plg_fields_operaplusatlas": "operaplusatlas.xml",
             "mod_operaplus_cta": "mod_operaplus_cta.xml",
             "plg_editorsxtd_operaplus_templates": "operaplus_templates.xml",

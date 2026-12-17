@@ -3,10 +3,10 @@
 set -euo pipefail
 : "${JOOMLA_ROOT:?Set JOOMLA_ROOT to the isolated test installation}"
 test -f "$JOOMLA_ROOT/configuration.php"
-packages=(lib_operaplus plg_fields_operaplusatlas mod_operaplus_atlas mod_operaplus_cta plg_editorsxtd_operaplus_templates plg_system_operaplus_masthead plg_mediaaction_operaplus_imageoptimizer plg_system_operaplus_imagefeedback plg_editorsxtd_operaplus_gallery plg_content_operaplus_gallery plg_system_operaplus_sitemap plg_content_operaplus_editorialbox plg_editorsxtd_operaplus_editorialbox plg_system_operaplus_editorialfeed plg_content_operaplus_tv)
-elements=(operaplus operaplusatlas mod_operaplus_atlas mod_operaplus_cta operaplus_templates operaplus_masthead operaplus_imageoptimizer operaplus_imagefeedback operaplus_gallery operaplus_gallery operaplus_sitemap operaplus_editorialbox operaplus_editorialbox operaplus_editorialfeed operaplus_tv)
-types=(library plugin module module plugin plugin plugin plugin plugin plugin plugin plugin plugin plugin plugin)
-groups=("" fields "" "" editors-xtd system media-action system editors-xtd content system content editors-xtd system content)
+packages=(lib_operaplus plg_fields_operaplusatlas mod_operaplus_atlas mod_operaplus_atlas_upcoming mod_operaplus_cta plg_editorsxtd_operaplus_templates plg_system_operaplus_masthead plg_mediaaction_operaplus_imageoptimizer plg_system_operaplus_imagefeedback plg_editorsxtd_operaplus_gallery plg_content_operaplus_gallery plg_system_operaplus_sitemap plg_content_operaplus_editorialbox plg_editorsxtd_operaplus_editorialbox plg_system_operaplus_editorialfeed plg_content_operaplus_tv)
+elements=(operaplus operaplusatlas mod_operaplus_atlas mod_operaplus_atlas_upcoming mod_operaplus_cta operaplus_templates operaplus_masthead operaplus_imageoptimizer operaplus_imagefeedback operaplus_gallery operaplus_gallery operaplus_sitemap operaplus_editorialbox operaplus_editorialbox operaplus_editorialfeed operaplus_tv)
+types=(library plugin module module module plugin plugin plugin plugin plugin plugin plugin plugin plugin plugin plugin)
+groups=("" fields "" "" "" editors-xtd system media-action system editors-xtd content system content editors-xtd system content)
 root="$(pwd)"
 db() { mysql --protocol=TCP -h 127.0.0.1 -u joomla_test -N -B joomla_test -e "$1"; }
 id_for() { db "SELECT extension_id FROM ci_extensions WHERE element='${elements[$1]}' AND type='${types[$1]}' AND folder='${groups[$1]}'"; }
@@ -32,6 +32,7 @@ test -f "$JOOMLA_ROOT/media/plg_content_operaplus_gallery/js/lightbox.js"
 test -f "$JOOMLA_ROOT/plugins/editors-xtd/operaplus_gallery/services/provider.php"
 test -f "$JOOMLA_ROOT/media/plg_editors-xtd_operaplus_gallery/js/gallery.js"
 test -f "$JOOMLA_ROOT/modules/mod_operaplus_atlas/mod_operaplus_atlas.php"
+test -f "$JOOMLA_ROOT/modules/mod_operaplus_atlas_upcoming/mod_operaplus_atlas_upcoming.php"
 test -f "$JOOMLA_ROOT/modules/mod_operaplus_cta/mod_operaplus_cta.php"
 test -f "$JOOMLA_ROOT/plugins/fields/operaplusatlas/services/provider.php"
 test -f "$JOOMLA_ROOT/plugins/editors-xtd/operaplus_templates/services/provider.php"
@@ -58,7 +59,7 @@ for ((i=${#packages[@]}-1;i>=0;i--)); do
   (cd "$JOOMLA_ROOT" && php cli/joomla.php extension:remove "$id" --no-interaction)
   test -z "$(id_for "$i")"
 done
-echo "All fifteen extensions installed, reinstalled and removed using Joomla's native installer."
+echo "All sixteen extensions installed, reinstalled and removed using Joomla's native installer."
 
 # Exercise the Opera+ TV installer with an explicitly configured category.
 category_id="$(db "SELECT id FROM ci_categories WHERE extension='com_content' AND published=1 ORDER BY id LIMIT 1")"
@@ -109,4 +110,4 @@ test -f "$JOOMLA_ROOT/media/mod_operaplus_atlas/css/atlas.css"
 (cd "$JOOMLA_ROOT" && php cli/joomla.php extension:remove "$pkg_id" --no-interaction)
 for i in "${!packages[@]}"; do test -z "$(id_for "$i")"; done
 db "DELETE FROM ci_template_styles WHERE template='operaplus' AND title='CI Opera+ TV category setup'"
-echo "Cumulative package installed with all fifteen children, Opera+ TV category field association verified and removed cleanly."
+echo "Cumulative package installed with all sixteen children, Opera+ TV category field association verified and removed cleanly."
