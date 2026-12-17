@@ -13,6 +13,7 @@
     <file type="library" id="operaplus">lib_operaplus-2.4.7.zip</file>
     <file type="plugin" id="operaplusatlas" group="fields">plg_fields_operaplusatlas-2.4.7.zip</file>
     <file type="module" id="mod_operaplus_atlas" client="site">mod_operaplus_atlas-2.4.7.zip</file>
+    <file type="module" id="mod_operaplus_atlas_upcoming" client="site">mod_operaplus_atlas_upcoming-2.4.7.zip</file>
     <file type="module" id="mod_operaplus_cta" client="site">mod_operaplus_cta-2.4.7.zip</file>
     <file type="plugin" id="operaplus_templates" group="editors-xtd">plg_editorsxtd_operaplus_templates-2.4.7.zip</file>
     <file type="plugin" id="operaplus_masthead" group="system">plg_system_operaplus_masthead-2.4.7.zip</file>
