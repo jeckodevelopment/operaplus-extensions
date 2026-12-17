@@ -8,7 +8,7 @@ use OperaPlus\Atlas\Index;
 final class OperaPlusAtlasUpcoming
 {
     /** Filter before choosing the first recital for each canonical production. */
-    public static function select(array $index, \DateTimeImmutable $today, int $days, int $limit, string $region = '', string $city = '', bool $allowCovers = false): array
+    public static function select(array $index, \DateTimeImmutable $today, int $days, int $limit, string $region = '', string $city = ''): array
     {
         $first = $today->format('Y-m-d');
         $last = $today->modify('+' . (max(1, min(365, $days)) - 1) . ' days')->format('Y-m-d');
@@ -37,7 +37,7 @@ final class OperaPlusAtlasUpcoming
             }
             $image = null;
             // Composite programmes never inherit a component's artwork.
-            if ($allowCovers && ($entity['production_kind'] ?? null) !== 'program') {
+            if (($entity['production_kind'] ?? null) !== 'program') {
                 $resolved = Index::resolve($index, [$ref]);
                 $candidate = $resolved[0]['image'] ?? null;
                 if (($candidate['media_kind'] ?? null) === 'work_cover'
