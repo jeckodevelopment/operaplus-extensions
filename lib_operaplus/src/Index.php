@@ -118,6 +118,32 @@ final class Index
             $entity['fallback_image'] = self::image($entity['fallback_image'] ?? null, $entity['type'], $entity['id']);
             $result[$key] = $entity;
         }
+        // Production entities carry canonical work IDs. Resolve only after
+        // decoding the whole index, so feed order cannot affect the result.
+        // A multi-work programme uses the first available verified cover in
+        // the published work order. Never use a composer portrait as a cover.
+        foreach ($result as &$entity) {
+            if ($entity['type'] !== 'production' || !is_array($entity['work_ids'] ?? null)) {
+                continue;
+            }
+            foreach ($entity['work_ids'] as $workId) {
+                if (!is_string($workId) || !self::validReference('opera:' . $workId)) {
+                    continue;
+                }
+                $cover = $result['opera:' . $workId]['image'] ?? null;
+                if (is_array($cover) && ($cover['media_kind'] ?? null) === 'work_cover'
+                    && ($cover['work_id'] ?? null) === $workId
+                    && ($cover['usage_scope'] ?? null) === 'opera_plus') {
+                    // The opera image has already passed the same validation
+                    // as a standalone cover. Retain the production fallback
+                    // for installations outside the authorized hostname.
+                    $entity['fallback_image'] = $entity['image'] ?? $entity['fallback_image'] ?? null;
+                    $entity['image'] = $cover;
+                    break;
+                }
+            }
+        }
+        unset($entity);
         return $result;
     }
 

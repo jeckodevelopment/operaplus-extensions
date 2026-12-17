@@ -134,3 +134,28 @@ $photo = array_replace($portrait, ['media_kind'=>'venue_photo','usage_scope'=>'g
 check($decodeImage(array_replace($venue, ['image'=>$photo])) === $photo, 'Venue photo rejected');
 check($decodeImage(array_replace($venue, ['image'=>array_replace($photo,['license'=>'Site editorial use'])])) === null, 'Unlicensed venue photo accepted');
 echo "Atlas index tests passed\n";
+
+// Production cards resolve exact work covers independent of feed order.
+$cover = [
+    'url'=>'https://opera.plus/atlas/assets/images/media/' . str_repeat('c',64) . '.webp',
+    'alt'=>'Copertina', 'source_url'=>'https://example.org/cover',
+    'license'=>'Editorial permission', 'license_url'=>'https://example.org/rights',
+    'credit'=>'Fonte', 'media_kind'=>'work_cover', 'usage_scope'=>'opera_plus', 'work_id'=>'oa-w-1',
+];
+$work = array_replace($entity, ['image'=>$cover]);
+$production = ['type'=>'production','id'=>'oa-s-1','title'=>'Produzione',
+    'work_ids'=>['oa-w-1'],'image'=>null];
+$decodeEntities = static fn (array $entities): array => Index::decode(json_encode(
+    ['schema_version'=>1,'source_revision'=>str_repeat('a',40),'entities'=>$entities], JSON_THROW_ON_ERROR));
+foreach ([[$production,$work],[$work,$production]] as $entities) {
+    $decoded = $decodeEntities($entities);
+    check($decoded['production:oa-s-1']['image'] === $cover, 'Production cover missing');
+}
+$wrong = array_replace($work, ['image'=>array_replace($cover, ['work_id'=>'oa-w-other'])]);
+check($decodeEntities([$production,$wrong])['production:oa-s-1']['image'] === null, 'Mismatched cover accepted');
+$portraitWork = array_replace($work, ['image'=>$portrait]);
+check($decodeEntities([$production,$portraitWork])['production:oa-s-1']['image'] === null, 'Portrait used as cover');
+$multi = array_replace($production, ['work_ids'=>['missing','oa-w-1']]);
+check($decodeEntities([$multi,$work])['production:oa-s-1']['image'] === $cover, 'Programme cover missing');
+$invalid = array_replace($work, ['image'=>array_replace($cover, ['url'=>'https://evil.example/cover.webp'])]);
+check($decodeEntities([$production,$invalid])['production:oa-s-1']['image'] === null, 'Unsafe cover accepted');

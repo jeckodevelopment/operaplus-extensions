@@ -39,3 +39,6 @@ On 29 November 2026 the site operator reported all eight production checks passe
 ### Entity-specific images in the Magazine
 
 The module prefers the exact locally published Atlas work cover for opera links, with the verified composer portrait as fallback. Editorial covers carry `usage_scope: opera_plus` and are rendered only on that hostname. Theatre links use exact verified local venue photography when available; other entities retain their existing behavior. Covers use a 3:4 display area, venue photographs 4:3, both contained without cropping or blending. Existing associations, links, cache and Atlas credit pages remain unchanged.
+
+
+Production cards also resolve the exact work cover from their published work IDs in the same index. For multi-work programmes, the first available validated cover in the published work order is used. Missing covers retain the existing production image or empty state. The same opera.plus permission and local-image validation apply.
