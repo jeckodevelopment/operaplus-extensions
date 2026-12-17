@@ -1,7 +1,7 @@
 /* Standalone editorial card; no dependency on the magazine template. */
 .op-atlas-module{display:grid;gap:1rem;container-type:inline-size}
 .op-atlas-entity{--atlas-bg:#f3ece1;--atlas-ink:#42252c;--atlas-accent:#632b3a;display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;align-items:center;isolation:isolate;overflow:hidden;padding:1.35rem;background:var(--atlas-bg);color:var(--atlas-ink)}
-.op-atlas-entity--portrait{grid-template-columns:minmax(0,1fr) minmax(0,.78fr)}
+.op-atlas-entity--portrait,.op-atlas-entity--cover,.op-atlas-entity--venue{grid-template-columns:minmax(0,1fr) minmax(0,.78fr)}
 .op-atlas-copy{min-width:0}
 .op-atlas-kicker{margin:0 0 .75rem;color:var(--atlas-accent);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
 .op-atlas-heading{font-family:Georgia,serif;font-size:clamp(1.45rem,5.5cqi,2rem);line-height:1.12;color:var(--atlas-accent);margin:0 0 .65rem;overflow-wrap:anywhere}
@@ -12,7 +12,7 @@
 .op-atlas-link:hover{color:#fff;text-decoration:underline}
 .op-atlas-link:focus-visible{outline:2px solid var(--atlas-accent);outline-offset:3px}
 .op-atlas-empty{margin:0}
-@container(max-width:260px){.op-atlas-entity--portrait{grid-template-columns:minmax(0,1fr)}.op-atlas-image img{max-height:9rem}}
+@container(max-width:260px){.op-atlas-entity--portrait,.op-atlas-entity--cover,.op-atlas-entity--venue{grid-template-columns:minmax(0,1fr)}.op-atlas-image img{max-height:9rem}}
 /* Explicit local typography and link contrast, including host template sidebar rules. */
 .op-atlas-module .op-atlas-entity{box-sizing:border-box;padding:clamp(16px,6cqi,24px);gap:14px;font-size:16px;line-height:1.5}
 .op-atlas-module .op-atlas-heading{font-family:Georgia,serif!important;font-size:clamp(21px,7cqi,30px)!important;line-height:1.16!important;letter-spacing:-.02em;font-weight:500;color:var(--atlas-accent)!important;margin:0 0 8px!important;overflow-wrap:break-word;hyphens:auto;text-wrap:pretty}
@@ -22,3 +22,9 @@ body .op-atlas-module .op-atlas-link:is(:link,:visited,:hover,:focus,:active){ba
 .op-atlas-module .op-atlas-link:hover{text-decoration:underline!important}
 body.operaplus.theme-light .op-sidebar .op-atlas-module .op-atlas-entity a.op-atlas-link{color:#fff!important;-webkit-text-fill-color:#fff!important}
 
+
+/* Entity-specific proportions: preserve the entire editorial image. */
+.op-atlas-entity--cover .op-atlas-image img{aspect-ratio:3/4;object-fit:contain;mix-blend-mode:normal}
+.op-atlas-entity--venue{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.op-atlas-entity--venue .op-atlas-image img{aspect-ratio:4/3;object-fit:contain;mix-blend-mode:normal}
+@container(max-width:260px){.op-atlas-entity--venue{grid-template-columns:minmax(0,1fr)}}
