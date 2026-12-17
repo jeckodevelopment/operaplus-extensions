@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.4.5] — 2026-12-17 (Atlas entity imagery)
+
+- Prefer the exact Opera+ Atlas work cover for opera links, with verified composer portrait fallback; use verified local theatre photographs when available.
+- Preserve existing article associations and CTA; use 3:4 cover and 4:3 venue display areas without cropping. Editorial work covers remain limited to opera.plus.
+
 ## [2.4.4] — 2026-12-13 (Opera+ TV setup runtime fix)
 
 - Add a Joomla lifecycle case with a configured Opera+ TV category and assert the native YouTube field-category association; add bounded diagnostics for PHP errors without logging raw exception messages or server paths.
