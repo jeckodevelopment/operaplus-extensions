@@ -35,3 +35,7 @@ On 29 November 2026 the site operator reported all eight production checks passe
 | No visual regressions | PASS |
 
 **8/8 passed; ATLAS-LOCAL accepted.** Atlas deployment [46281244356](https://github.com/jeckodevelopment/opera-atlas/actions/runs/46281244356), integration PR #38 and stable release PR #39. Release workflow [46282433676](https://github.com/jeckodevelopment/operaplus-extensions/actions/runs/46282433676) passed both lifecycle matrices, web upload, code quality and public package/feed verification. The stable release remains immutable; this is a documentation-only record of the operator's manual acceptance. No further production checks are pending for this specific acceptance scope.
+
+### Entity-specific images in the Magazine
+
+The module prefers the exact locally published Atlas work cover for opera links, with the verified composer portrait as fallback. Editorial covers carry `usage_scope: opera_plus` and are rendered only on that hostname. Theatre links use exact verified local venue photography when available; other entities retain their existing behavior. Covers use a 3:4 display area, venue photographs 4:3, both contained without cropping or blending. Existing associations, links, cache and Atlas credit pages remain unchanged.

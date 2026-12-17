@@ -44,21 +44,46 @@ final class Index
         return $url;
     }
 
-    private static function image(mixed $image): ?array
+    // Source and licence URLs on reviewed local editorial art are metadata only.
+    // They are never fetched by Joomla; retain the strict origin rule for pixels.
+    private static function metadataHttps(mixed $url): bool
+    {
+        if (!is_string($url) || preg_match('/[\\x00-\\x20\\\\\\\\]/', $url)) {
+            return false;
+        }
+        $parts = parse_url($url);
+        return is_array($parts) && ($parts['scheme'] ?? '') === 'https'
+            && !empty($parts['host']) && !isset($parts['user']) && !isset($parts['pass'])
+            && (!isset($parts['port']) || $parts['port'] === 443);
+    }
+
+    private static function image(mixed $image, string $type, string $id): ?array
     {
         if (!is_array($image)) {
             return null;
         }
-        foreach (['url','alt','source_url','author','license','license_url','credit'] as $key) {
+        $cover = $type === 'opera' && ($image['media_kind'] ?? null) === 'work_cover'
+            && ($image['usage_scope'] ?? null) === 'opera_plus'
+            && ($image['work_id'] ?? null) === $id;
+        $venue = $type === 'theatre' && ($image['media_kind'] ?? null) === 'venue_photo'
+            && ($image['usage_scope'] ?? null) === 'general';
+        if (in_array($image['media_kind'] ?? null, ['work_cover', 'venue_photo'], true) && !$cover && !$venue) {
+            return null;
+        }
+        $keys = ['url','alt','source_url','license','license_url','credit'];
+        if (!$cover && !$venue) { $keys[] = 'author'; }
+        foreach ($keys as $key) {
             if (!is_string($image[$key] ?? null) || trim($image[$key]) === '') {
                 return null;
             }
         }
-        if (!in_array($image['license'], ['Public Domain','CC0-1.0','CC-BY-4.0','CC-BY-SA-4.0','CC-BY-3.0','CC-BY-SA-3.0'], true)
+        if ((!$cover && !in_array($image['license'], ['Public Domain','CC0-1.0','CC-BY-4.0','CC-BY-SA-4.0','CC-BY-3.0','CC-BY-SA-3.0'], true))
             || !self::https($image['url'], ['opera.plus'])
             || !preg_match('~^https://opera\.plus/atlas/assets/images/media/[a-f0-9]{64}\.(?:webp|jpg|png)$~D', $image['url'])
-            || !self::https($image['source_url'], ['commons.wikimedia.org','opera.plus'])
-            || !self::https($image['license_url'], ['creativecommons.org','rightsstatements.org','commons.wikimedia.org'])) {
+            || (($cover || $venue)
+                ? (!self::metadataHttps($image['source_url']) || !self::metadataHttps($image['license_url']))
+                : (!self::https($image['source_url'], ['commons.wikimedia.org','opera.plus'])
+                    || !self::https($image['license_url'], ['creativecommons.org','rightsstatements.org','commons.wikimedia.org'])))) {
             return null;
         }
         return $image;
@@ -89,8 +114,8 @@ final class Index
             $url = $entity['url'] ?? null;
             $entity['url'] = self::entityUrl($url);
             $entity['subtitle'] = is_string($entity['subtitle'] ?? null) ? $entity['subtitle'] : null;
-            $entity['image'] = self::image($entity['image'] ?? null);
-            $entity['fallback_image'] = self::image($entity['fallback_image'] ?? null);
+            $entity['image'] = self::image($entity['image'] ?? null, $entity['type'], $entity['id']);
+            $entity['fallback_image'] = self::image($entity['fallback_image'] ?? null, $entity['type'], $entity['id']);
             $result[$key] = $entity;
         }
         return $result;
