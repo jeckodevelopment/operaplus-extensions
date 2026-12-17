@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.4.7] — 2026-12-17 (Atlas entity labels)
+
+- Display the linked entity type above Atlas card titles: Opera, Compositore, Produzione, Teatro or Festival (localized). Existing styling, images, titles, links and editorial associations remain unchanged.
+
 ## [2.4.6] — 2026-12-17 (Atlas production artwork)
 
 - Production cards inherit the exact associated opera cover and its fallback from the validated Atlas index. Existing production links, artwork scope and layout are unchanged; multi-work or unresolved programmes do not inherit an arbitrary cover.
