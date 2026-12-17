@@ -112,4 +112,25 @@ try {
     if (is_file($file . '.lock')) unlink($file . '.lock');
     rmdir($dir);
 }
+// Editorial covers must be bound to the exact opera and stay on Atlas' image origin.
+$cover = array_replace($portrait, ['media_kind'=>'work_cover','usage_scope'=>'opera_plus',
+    'work_id'=>$entity['id'],'source_url'=>'https://example.org/programme','license'=>'Site editorial use',
+    'license_url'=>'https://example.org/programme','credit'=>'Theatre']);
+unset($cover['author']);
+$decodeImage = static function (array $candidate): ?array {
+    $decoded = Index::decode(json_encode(['schema_version'=>1,'source_revision'=>str_repeat('a',40),
+        'entities'=>[$candidate]], JSON_THROW_ON_ERROR));
+    return $decoded[$candidate['type'] . ':' . $candidate['id']]['image'];
+};
+check($decodeImage(array_replace($entity, ['image'=>$cover])) === $cover, 'Scoped cover rejected');
+foreach ([['work_id'=>'wrong'],['usage_scope'=>'general'],['url'=>'https://example.org/cover.webp'],
+    ['source_url'=>'javascript:alert(1)'],['credit'=>'']] as $bad) {
+    check($decodeImage(array_replace($entity, ['image'=>array_replace($cover,$bad)])) === null, 'Invalid scoped cover accepted');
+}
+check($decodeImage(array_replace($composer, ['image'=>$cover])) === null, 'Cover accepted on composer');
+$venue = ['type'=>'theatre','id'=>'oa-v-1','title'=>'Theatre','url'=>'https://opera.plus/atlas/city/theatre/'];
+$photo = array_replace($portrait, ['media_kind'=>'venue_photo','usage_scope'=>'general',
+    'source_url'=>'https://example.org/theatre']);
+check($decodeImage(array_replace($venue, ['image'=>$photo])) === $photo, 'Venue photo rejected');
+check($decodeImage(array_replace($venue, ['image'=>array_replace($photo,['license'=>'Site editorial use'])])) === null, 'Unlicensed venue photo accepted');
 echo "Atlas index tests passed\n";
