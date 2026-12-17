@@ -73,13 +73,14 @@ bundle="$root/dist/pkg_operaplus-$version.zip"
 baseline_bundle="$root/dist/pkg_operaplus-2.4.3-baseline.zip"
 python3 - "$bundle" "$baseline_bundle" <<'PYBASE'
 from zipfile import ZipFile, ZIP_DEFLATED
+from pathlib import Path
 import sys
 source, target = sys.argv[1:3]
 with ZipFile(source) as incoming, ZipFile(target, "w", ZIP_DEFLATED) as outgoing:
     for item in incoming.infolist():
         payload = incoming.read(item.filename)
         if item.filename == "pkg_operaplus.xml":
-            payload = payload.replace(b"<version>2.4.7</version>", b"<version>2.4.3</version>")
+            payload = payload.replace(f"<version>{Path(source).stem.removeprefix('pkg_operaplus-')}</version>".encode(), b"<version>2.4.3</version>")
         outgoing.writestr(item, payload)
 PYBASE
 (cd "$JOOMLA_ROOT" && php cli/joomla.php extension:install --no-interaction --path="$baseline_bundle")

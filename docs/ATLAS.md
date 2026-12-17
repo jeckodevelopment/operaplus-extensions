@@ -54,3 +54,7 @@ Manual acceptance pending: real Joomla installation, grid and list in Magazine a
 The horizontal grid has a dedicated compact presentation: 24px top separation, covers capped at 150 × 200 CSS pixels (fully contained, no cropping), section heading capped at 27.2px and opera titles at 19.2px at the default root font size. The sidebar list, data and module settings remain unchanged. Browser tests enforce the compact bounds.
 
 The visual refinement uses individual rounded cards (0.7rem radius), neutral theme-aware surfaces, a transparent module background, consistent gaps and a simple text CTA. The horizontal artwork is capped at 138 × 184 CSS pixels; the sidebar retains compact thumbnails. Data, filters and configuration remain unchanged.
+
+### 2.5.0 visual acceptance
+
+The site operator approved the rounded-card presentation (PR #85) and authorized stable publication on 17 December 2026. The prior preview was tested on a Joomla site; production installation is not performed by the release workflow.
