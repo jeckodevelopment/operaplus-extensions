@@ -78,7 +78,7 @@ with ZipFile(source) as incoming, ZipFile(target, "w", ZIP_DEFLATED) as outgoing
     for item in incoming.infolist():
         payload = incoming.read(item.filename)
         if item.filename == "pkg_operaplus.xml":
-            payload = payload.replace(b"<version>2.4.6</version>", b"<version>2.4.3</version>")
+            payload = payload.replace(b"<version>2.4.7</version>", b"<version>2.4.3</version>")
         outgoing.writestr(item, payload)
 PYBASE
 (cd "$JOOMLA_ROOT" && php cli/joomla.php extension:install --no-interaction --path="$baseline_bundle")
