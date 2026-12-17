@@ -1,5 +1,9 @@
 # Changelog
 
+## [2.4.6] — 2026-12-17 (Atlas production artwork)
+
+- Production cards inherit the exact associated opera cover and its fallback from the validated Atlas index. Existing production links, artwork scope and layout are unchanged; multi-work or unresolved programmes do not inherit an arbitrary cover.
+
 ## [2.4.5] — 2026-12-17 (Atlas entity imagery)
 
 - Prefer the exact Opera+ Atlas work cover for opera links, with verified composer portrait fallback; use verified local theatre photographs when available.
