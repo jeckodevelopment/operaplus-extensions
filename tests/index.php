@@ -133,4 +133,22 @@ $photo = array_replace($portrait, ['media_kind'=>'venue_photo','usage_scope'=>'g
     'source_url'=>'https://example.org/theatre']);
 check($decodeImage(array_replace($venue, ['image'=>$photo])) === $photo, 'Venue photo rejected');
 check($decodeImage(array_replace($venue, ['image'=>array_replace($photo,['license'=>'Site editorial use'])])) === null, 'Unlicensed venue photo accepted');
+// Productions reuse validated artwork from the exact canonical work only.
+$work = array_replace($entity, ['image'=>$cover, 'fallback_image'=>$portrait]);
+$production = ['type'=>'production','id'=>'oa-s-1','title'=>'Production',
+    'url'=>'https://opera.plus/atlas/city/theatre/work/','work_ids'=>[$work['id']]];
+$resolveProduction = static function (array $candidate, array $work): array {
+    $decoded = Index::decode(json_encode(['schema_version'=>1,'source_revision'=>str_repeat('a',40),
+        'entities'=>[$candidate,$work]], JSON_THROW_ON_ERROR));
+    return Index::resolve($decoded,['production:'.$candidate['id']])[0];
+};
+$resolved = $resolveProduction($production,$work);
+check($resolved['image'] === $cover && $resolved['fallback_image'] === $portrait, 'Production artwork not inherited');
+check($resolved['url'] === $production['url'] && $resolved['id'] === $production['id'], 'Production identity changed');
+foreach ([[],['missing'],[$work['id'],'another'],[$work['id'],null],['invalid/ref'],['key'=>$work['id']]] as $ids) {
+    check($resolveProduction(array_replace($production,['work_ids'=>$ids]),$work)['image'] === null, 'Ambiguous or invalid work inherited');
+}
+check($resolveProduction(array_replace($production,['image'=>$portrait]),$work)['image'] === $portrait, 'Explicit production image overwritten');
+check($resolveProduction($production,array_replace($work,['image'=>null]))['fallback_image'] === $portrait, 'Missing artwork fallback lost');
+check($resolveProduction($production,array_replace($work,['image'=>array_replace($cover,['work_id'=>'wrong'])]))['image'] === null, 'Invalid work image inherited');
 echo "Atlas index tests passed\n";

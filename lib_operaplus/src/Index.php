@@ -260,7 +260,20 @@ final class Index
         $result = [];
         foreach ($refs as $ref) {
             if (is_string($ref) && self::validReference($ref) && isset($index[$ref])) {
-                $result[$ref] = $index[$ref];
+                $entity = $index[$ref];
+                // Reuse the already validated opera artwork without duplicating
+                // image metadata in the index or guessing from titles.
+                $workIds = $entity['work_ids'] ?? null;
+                if ($entity['type'] === 'production' && empty($entity['image'])
+                    && is_array($workIds) && array_is_list($workIds) && count($workIds) === 1
+                    && is_string($workIds[0]) && self::validReference('opera:' . $workIds[0])) {
+                    $work = $index['opera:' . $workIds[0]] ?? null;
+                    if ($work !== null) {
+                        $entity['image'] = $work['image'] ?? null;
+                        $entity['fallback_image'] = $work['fallback_image'] ?? $entity['fallback_image'] ?? null;
+                    }
+                }
+                $result[$ref] = $entity;
                 if (!$all) { break; }
             }
         }
