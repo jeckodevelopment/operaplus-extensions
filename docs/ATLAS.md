@@ -52,3 +52,5 @@ Uses the same validated local index and one-hour shared cache as the existing mo
 Manual acceptance pending: real Joomla installation, grid and list in Magazine and institutional positions, configuration and navigation, narrow layouts, date rollover, missing covers and empty catalogue. The preview retains the current development manifest version; stable release is a separate approved step.
 
 The horizontal grid has a dedicated compact presentation: 24px top separation, covers capped at 150 × 200 CSS pixels (fully contained, no cropping), section heading capped at 27.2px and opera titles at 19.2px at the default root font size. The sidebar list, data and module settings remain unchanged. Browser tests enforce the compact bounds.
+
+The visual refinement uses individual rounded cards (0.7rem radius), neutral theme-aware surfaces, a transparent module background, consistent gaps and a simple text CTA. The horizontal artwork is capped at 138 × 184 CSS pixels; the sidebar retains compact thumbnails. Data, filters and configuration remain unchanged.
